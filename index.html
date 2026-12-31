@@ -7,9 +7,9 @@
   <meta name="description" content="Watch IZZAT’s one-minute showreel and explore his work in TV drama, trailers, social media, voice-over, graphic design and AI production.">
   <title>IZZAT | Video Editing Portfolio</title>
   <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="styles.css?v=24">
   <script src="works.js?v=8" defer></script>
-  <script src="portfolio.js?v=17" defer></script>
+  <script src="portfolio.js?v=18" defer></script>
   <script src="studio.js?v=1" defer></script>
   <script src="assistant.js?v=15" data-endpoint="https://tanya-ijat.muhdizzat-dmt.workers.dev/ask" defer></script>
   <link rel="stylesheet" href="peek.css?v=2">
@@ -277,6 +277,19 @@
       <div class="wrap">
         <div class="section-heading" data-reveal>
           <h2 id="tajuk-karya">Selected Work<span>.</span></h2>
+          <div class="gallery-actions">
+            <p id="work-count" role="status"></p>
+            <div class="gallery-switch" role="group" aria-label="Project layout">
+              <button type="button" data-layout="grid" aria-controls="projects" aria-pressed="true" aria-label="Grid view" title="Grid view">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Grid</span>
+              </button>
+              <button type="button" data-layout="list" aria-controls="projects" aria-pressed="false" aria-label="List view" title="List view">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></svg>
+                <span>List</span>
+              </button>
+            </div>
+          </div>
         </div>
         <div class="filters" data-reveal role="group" aria-label="Filter projects by type">
           <button type="button" aria-pressed="true" data-filter="all">All</button>
@@ -286,8 +299,7 @@
           <button type="button" aria-pressed="false" data-filter="voice">Voice-over</button>
           <button type="button" aria-pressed="false" data-filter="design">Graphic Design</button>
         </div>
-        <p class="sr-only" id="work-count" role="status"></p>
-        <div class="projects" id="projects"></div>
+        <div class="projects" id="projects" data-layout="grid"></div>
         <div class="more-works" data-reveal>
           <button class="button button-secondary" type="button" id="more-works" aria-controls="projects" aria-expanded="false" hidden>View all projects</button>
         </div>
@@ -400,8 +412,42 @@
       <a class="text-link" id="reel-original" target="_blank" rel="noopener noreferrer">Open in Drive <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
       <form method="dialog"><button class="close-dialog" type="submit" aria-label="Close showreel" autofocus>×</button></form>
     </div>
-    <video id="reel-player" data-src="assets/ijat-showreel.mp4" preload="none" controls playsinline aria-label="IZZAT showreel"></video>
-    <p class="reel-error" role="status" hidden>Playback unavailable. Use “Open in Drive” to watch the showreel.</p>
+    <div class="reel-deck">
+      <div class="reel-picture">
+        <video id="reel-player" data-src="assets/ijat-showreel.mp4" preload="none" controls playsinline aria-label="IZZAT showreel"></video>
+        <span class="reel-cue" aria-hidden="true" hidden>
+          <svg class="icon cue-play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></svg>
+          <svg class="icon cue-replay" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .9 6.2"/></svg>
+        </span>
+      </div>
+      <div class="reel-transport" role="group" aria-label="Showreel controls" hidden>
+        <input id="reel-seek" type="range" min="0" max="60" step="0.1" value="0" aria-label="Seek showreel">
+        <div class="reel-buttons">
+          <button id="reel-play" type="button" aria-label="Play showreel">
+            <svg class="icon cue-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></svg>
+            <svg class="icon cue-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>
+            <svg class="icon cue-replay" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .9 6.2"/></svg>
+          </button>
+          <span class="reel-time"><span id="reel-elapsed">00:00</span> / <span id="reel-length">01:00</span></span>
+          <button id="reel-sound" type="button" aria-label="Mute showreel">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="has-sound" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path class="no-sound" d="m16 9 6 6m0-6-6 6"/></svg>
+          </button>
+          <input id="reel-volume" type="range" min="0" max="1" step=".05" value="1" aria-label="Showreel volume">
+          <label class="reel-quality">
+            <select aria-label="Showreel quality" title="Showreel quality">
+              <option value="1080">1080p</option>
+              <option value="720" data-src="assets/izzat-reel-720p.mp4">720p</option>
+              <option value="480" data-src="assets/izzat-reel-480p.mp4">480p</option>
+            </select>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </label>
+          <button id="reel-full" type="button" aria-label="Enter fullscreen">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="enter-full" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path class="leave-full" d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="reel-error" role="status" hidden>Playback unavailable. Try another quality or open the showreel in Drive.</p>
+    </div>
   </dialog>
 
   <dialog class="work-dialog" id="production-notes" aria-labelledby="production-title">

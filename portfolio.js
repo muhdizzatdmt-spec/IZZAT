@@ -125,9 +125,25 @@ function createProjectCard(project) {
   info.append(type, title);
 
   attachPreview(button, cover, project);
-  button.append(cover, info);
+  const credit = document.createElement("span");
+  credit.className = "project-credit";
+  credit.textContent = project.role;
+  credit.setAttribute("aria-hidden", "true");
+  button.append(cover, info, credit);
   card.append(button);
   return card;
+}
+
+const layoutButtons = [...document.querySelectorAll(".gallery-switch [data-layout]")];
+for (const button of layoutButtons) {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    stopPreview();
+    projectList.dataset.layout = button.dataset.layout;
+    for (const option of layoutButtons) {
+      option.setAttribute("aria-pressed", String(option === button));
+    }
+  });
 }
 
 function renderWorks() {
@@ -148,7 +164,7 @@ function renderWorks() {
     }
   }
 
-  projectCount.textContent = shown.length + (shown.length === 1 ? " project shown." : " projects shown.");
+  projectCount.textContent = shown.length + " of " + portfolio.works.length + " projects";
 
   const hasMore = category === "all" && matching.length > previewLimit;
   moreButton.hidden = !hasMore;
@@ -499,6 +515,175 @@ function initializeShowreel() {
   dialog.querySelector("#reel-original").href = watch.href;
   watch.setAttribute("aria-haspopup", "dialog");
   watch.setAttribute("aria-controls", dialog.id);
+  const deck = dialog.querySelector(".reel-deck");
+  const controls = deck.querySelector(".reel-transport");
+  const cue = deck.querySelector(".reel-cue");
+  const playButton = deck.querySelector("#reel-play");
+  const soundButton = deck.querySelector("#reel-sound");
+  const volume = deck.querySelector("#reel-volume");
+  const quality = deck.querySelector("select");
+  const fullButton = deck.querySelector("#reel-full");
+  const seek = deck.querySelector("#reel-seek");
+  const elapsed = deck.querySelector("#reel-elapsed");
+  const length = deck.querySelector("#reel-length");
+  const source = () => quality.selectedOptions[0].dataset.src || player.dataset.src;
+  let pendingTime = null;
+  let hideTimer;
+  let savedVolume = 1;
+  if (navigator.connection?.saveData) quality.value = "480";
+  else if (matchMedia("(max-width:700px)").matches) quality.value = "720";
+
+  function label(button, value) {
+    button.title = value;
+    button.setAttribute("aria-label", value);
+  }
+  function format(seconds) {
+    const pad = n => String(Math.floor(n)).padStart(2, "0");
+    return pad(seconds / 60) + ":" + pad(seconds % 60);
+  }
+  function updateTime() {
+    const duration = Number.isFinite(player.duration) && player.duration > 0 ? player.duration : 60;
+    const time = Math.min(duration, pendingTime ?? player.currentTime);
+    seek.max = duration;
+    seek.value = time;
+    seek.style.setProperty("--filled", (100 * time / duration) + "%");
+    elapsed.textContent = format(time);
+    length.textContent = format(duration);
+    seek.setAttribute("aria-valuetext", format(time) + " of " + format(duration));
+  }
+  function revealBar() {
+    clearTimeout(hideTimer);
+    deck.classList.remove("is-idle");
+    if (!player.paused && deck.classList.contains("is-full")) {
+      hideTimer = setTimeout(() => {
+        if (!player.paused && !controls.matches(":hover") && !controls.querySelector(":focus-visible")) deck.classList.add("is-idle");
+      }, 2600);
+    }
+  }
+  function updatePlay() {
+    const state = player.ended ? "replay" : player.paused ? "play" : "pause";
+    deck.dataset.action = state;
+    label(playButton, ({play:"Play", replay:"Replay", pause:"Pause"})[state] + " showreel");
+    cue.hidden = !player.paused || !!player.error;
+    revealBar();
+  }
+  function updateSound() {
+    const muted = player.muted || player.volume === 0;
+    soundButton.classList.toggle("is-muted", muted);
+    label(soundButton, muted ? "Unmute showreel" : "Mute showreel");
+    if (player.volume > 0) savedVolume = player.volume;
+    volume.value = muted ? 0 : player.volume;
+    volume.style.setProperty("--filled", (100 * volume.value) + "%");
+    volume.setAttribute("aria-valuetext", Math.round(volume.value * 100) + " percent");
+  }
+  function toggleSound() {
+    if (!player.volume) {
+      player.volume = savedVolume;
+      player.muted = false;
+    } else {
+      player.muted = !player.muted;
+    }
+  }
+  function play() {
+    if (!dialog.open) return;
+    player.play().catch(e => {
+      if (e.name === "NotSupportedError" && dialog.open && player.error) error.hidden = false;
+      updatePlay();
+    });
+  }
+  function togglePlay() {
+    if (player.paused) play();
+    else player.pause();
+  }
+  function jump(time) {
+    if (!Number.isFinite(player.duration)) return;
+    player.currentTime = Math.max(0, Math.min(time, player.duration));
+    updateTime();
+  }
+  function updateFullscreen() {
+    const expanded = document.fullscreenElement === deck || deck.classList.contains("fill-window");
+    deck.classList.toggle("is-full", expanded);
+    label(fullButton, expanded ? "Exit fullscreen" : "Enter fullscreen");
+    revealBar();
+  }
+  async function toggleFullscreen() {
+    if (deck.classList.contains("fill-window")) {
+      deck.classList.remove("fill-window");
+    } else if (document.fullscreenElement === deck) {
+      await document.exitFullscreen().catch(() => {});
+    } else {
+      try {
+        if (deck.requestFullscreen && document.fullscreenEnabled) await deck.requestFullscreen();
+        else if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
+        else deck.classList.add("fill-window");
+      } catch {
+        // Embedded browsers can deny native fullscreen. Fill the available viewport.
+        if (dialog.open) deck.classList.add("fill-window");
+      }
+    }
+    updateFullscreen();
+  }
+  dialog.addEventListener("cancel", event => {
+    if (!deck.classList.contains("fill-window")) return;
+    event.preventDefault();
+    toggleFullscreen();
+  });
+
+  player.controls = false;
+  controls.hidden = false;
+  controls.addEventListener("pointerleave", revealBar);
+  deck.addEventListener("pointermove", revealBar);
+  deck.addEventListener("focusin", revealBar);
+  controls.addEventListener("focusout", revealBar);
+  document.addEventListener("fullscreenchange", updateFullscreen);
+  fullButton.addEventListener("click", toggleFullscreen);
+  playButton.addEventListener("click", togglePlay);
+  player.addEventListener("click", () => {
+    if (deck.classList.contains("is-idle")) revealBar();
+    else togglePlay();
+  });
+  soundButton.addEventListener("click", toggleSound);
+  volume.addEventListener("input", () => {
+    player.volume = volume.valueAsNumber;
+    player.muted = !player.volume;
+  });
+  seek.addEventListener("input", () => jump(seek.valueAsNumber));
+  quality.addEventListener("change", () => {
+    // Keep the same frame, pause state and sound when swapping MP4 sources.
+    const resume = !player.paused && !player.ended;
+    pendingTime = pendingTime ?? player.currentTime;
+    error.hidden = true;
+    player.src = source();
+    if (resume) play();
+    else updatePlay();
+  });
+  player.addEventListener("loadedmetadata", () => {
+    if (pendingTime !== null) {
+      const time = pendingTime;
+      pendingTime = null;
+      jump(time);
+    }
+    updateTime();
+    updatePlay();
+  });
+  player.addEventListener("timeupdate", updateTime);
+  player.addEventListener("volumechange", updateSound);
+  for (const event of ["play","pause","ended"]) player.addEventListener(event, updatePlay);
+  dialog.addEventListener("keydown", event => {
+    if (player.inert || event.altKey || event.metaKey || event.ctrlKey ||
+        event.target.matches("input, select") || event.key === " " && event.target.matches("button, a")) return;
+    switch (event.key.toLowerCase()) {
+      case " ": case "k": togglePlay(); break;
+      case "arrowleft": jump(player.currentTime - 5); break;
+      case "arrowright": jump(player.currentTime + 5); break;
+      case "m": toggleSound(); break;
+      case "f": toggleFullscreen(); break;
+      default: return;
+    }
+    event.preventDefault();
+    revealBar();
+  });
+
   watch.addEventListener("click", event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -506,26 +691,33 @@ function initializeShowreel() {
     preview.pause();
     error.hidden = true;
     dialog.showModal();
-    player.src = player.dataset.src;
-    player.muted = false;
-    const play = () => {
-      if (!dialog.open) return;
-      player.play().catch(e => {
-        if (e.name === "NotSupportedError" && dialog.open) error.hidden = false;
-      });
-    };
+    player.preload = "auto";
+    player.src = source();
+    updateTime();
+    updatePlay();
+    updateSound();
+    updateFullscreen();
     // The optional director slate defers the start until the clap is over.
     const start = new CustomEvent("showreel-start", {cancelable: true, detail: {play}});
     if (dialog.dispatchEvent(start)) play();
   });
   player.addEventListener("error", () => {
-    if (dialog.open) error.hidden = false;
+    if (dialog.open && player.error) {
+      error.hidden = false;
+      cue.hidden = true;
+      revealBar();
+    }
   });
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => {
+    clearTimeout(hideTimer);
+    if (document.fullscreenElement === deck) document.exitFullscreen().catch(() => {});
+    deck.classList.remove("fill-window", "is-full", "is-idle");
     player.pause();
+    player.preload = "none";
+    pendingTime = null;
     player.removeAttribute("src");
     player.load();
   });
