@@ -13,7 +13,9 @@ const portfolio = {
       "driveId": "1q-oXLDiQkAKxLy_AFVLp0dnlwXUU3zJb",
       "source": "https://drive.google.com/file/d/1q-oXLDiQkAKxLy_AFVLp0dnlwXUU3zJb/view?usp=sharing",
       "role": "Trailer editor",
-      "clip": "assets/previews/trailer.mp4"
+      "clip": "assets/previews/trailer.mp4",
+      "platform": "Astro",
+      "responsibilities": "I edited the Week 3 trailer for Astro, cutting key moments from the week’s episodes into a short promo."
     },
     {
       "key": "sepatu-merah-stileto",
@@ -26,7 +28,8 @@ const portfolio = {
       "driveId": "11JoVEnn5MJnFRfvh3LkMXhOY-9aW2_EA",
       "source": "https://drive.google.com/file/d/11JoVEnn5MJnFRfvh3LkMXhOY-9aW2_EA/view?usp=sharing",
       "role": "AI production",
-      "clip": "assets/previews/sepatu-merah-stileto.mp4"
+      "clip": "assets/previews/sepatu-merah-stileto.mp4",
+      "responsibilities": "I worked on the AI visuals for Episode 7, using the passing trees to convey speed in the motorcycle scene."
     },
     {
       "key": "madu",
@@ -39,7 +42,9 @@ const portfolio = {
       "driveId": "1NmGW0PnoPmbtJQxTUVscnqg-u1UDTEOV",
       "source": "https://drive.google.com/file/d/1NmGW0PnoPmbtJQxTUVscnqg-u1UDTEOV/view?usp=sharing",
       "role": "Highlight editor",
-      "clip": "assets/previews/madu.mp4"
+      "clip": "assets/previews/madu.mp4",
+      "platform": "iQIYI",
+      "responsibilities": "I cut a conversation into a short highlight, using the characters’ reactions to build tension."
     },
     {
       "key": "dendam",
@@ -52,7 +57,9 @@ const portfolio = {
       "driveId": "1Dko8N0jN9RwoRMvCdoPZn5PPvZ0Gd4hK",
       "source": "https://drive.google.com/file/d/1Dko8N0jN9RwoRMvCdoPZn5PPvZ0Gd4hK/view?usp=sharing",
       "role": "Episode editor",
-      "clip": "assets/previews/dendam.mp4"
+      "clip": "assets/previews/dendam.mp4",
+      "platform": "Astro",
+      "responsibilities": "I edited Episode 8, timing the cuts between each line of dialogue and the listener’s reaction."
     },
     {
       "key": "kpj",
@@ -65,7 +72,9 @@ const portfolio = {
       "driveId": "1IrUP9mv0DGkD1v8pCe16gB3TAQagQ5Yb",
       "source": "https://drive.google.com/file/d/1IrUP9mv0DGkD1v8pCe16gB3TAQagQ5Yb/view?usp=sharing",
       "role": "AI production",
-      "clip": "assets/previews/kpj.mp4"
+      "clip": "assets/previews/kpj.mp4",
+      "platform": "Concept project",
+      "responsibilities": "I used AI to create a TV commercial concept for KPJ, building a short sequence around a hospital setting."
     },
     {
       "key": "opening",
@@ -78,7 +87,8 @@ const portfolio = {
       "driveId": "1lHGUd-JOiFJV2EpqVJ3Se2lzRwwQYZtN",
       "source": "https://drive.google.com/file/d/1lHGUd-JOiFJV2EpqVJ3Se2lzRwwQYZtN/view?usp=drive_link",
       "role": "AI production",
-      "clip": "assets/previews/opening.mp4"
+      "clip": "assets/previews/opening.mp4",
+      "responsibilities": "I created the AI opening sequence for LODT on YouTube, setting the scene in a dimly lit office."
     },
     {
       "key": "dramaai",
@@ -91,7 +101,8 @@ const portfolio = {
       "driveId": "16i6SODdEWS-QisFHx3H7xDlRQKzWDTgE",
       "source": "https://drive.google.com/file/d/16i6SODdEWS-QisFHx3H7xDlRQKzWDTgE/view?usp=sharing",
       "role": "AI production",
-      "clip": "assets/previews/dramaai.mp4"
+      "clip": "assets/previews/dramaai.mp4",
+      "responsibilities": "I worked on the AI visuals for Episode 1. The portrait frame puts the cracked phone at the centre of the scene."
     },
     {
       "key": "dai",
@@ -104,7 +115,8 @@ const portfolio = {
       "driveId": "19qDQ7EjXk7JdbVmkh34OyGg-XnMN5VjN",
       "source": "https://drive.google.com/file/d/19qDQ7EjXk7JdbVmkh34OyGg-XnMN5VjN/view?usp=sharing",
       "role": "Video editing",
-      "clip": "assets/previews/dai.mp4"
+      "clip": "assets/previews/dai.mp4",
+      "responsibilities": "I cut vertical footage from House of Karyawan 2.0 for Dai Fuad’s Instagram."
     },
     {
       "key": "pantene",
@@ -117,7 +129,8 @@ const portfolio = {
       "driveId": "1EMftn02aFjJ-pw1YMxUNGYI0MHYerGHP",
       "source": "https://drive.google.com/file/d/1EMftn02aFjJ-pw1YMxUNGYI0MHYerGHP/view?usp=sharing",
       "role": "Video editing",
-      "clip": "assets/previews/pantene.mp4"
+      "clip": "assets/previews/pantene.mp4",
+      "responsibilities": "I edited an Instagram video featuring Pantene Miracles Biotin, keeping the focus on the product."
     },
     {
       "key": "reels",
@@ -130,7 +143,8 @@ const portfolio = {
       "driveId": "1FM0xluNK_t_1jXWXJEsZh-I7AQ4-EyGo",
       "source": "https://drive.google.com/file/d/1FM0xluNK_t_1jXWXJEsZh-I7AQ4-EyGo/view?usp=sharing",
       "role": "Video editing",
-      "clip": "assets/previews/reels.mp4"
+      "clip": "assets/previews/reels.mp4",
+      "responsibilities": "I cut a short Instagram Reel introducing new songs for Deepavali."
     },
     {
       "key": "voice3",
@@ -141,7 +155,9 @@ const portfolio = {
       "media": "audio",
       "driveId": "1FsSfGOSTxIolgdeVZRdd-xMePl9Ebo_l",
       "source": "https://drive.google.com/file/d/1FsSfGOSTxIolgdeVZRdd-xMePl9Ebo_l/view?usp=drive_link",
-      "role": "Voice-over"
+      "role": "Voice-over",
+      "platform": "Rapid KL",
+      "responsibilities": "I recorded the Malay narration for this Rapid KL piece."
     },
     {
       "key": "voice1",
@@ -152,7 +168,9 @@ const portfolio = {
       "media": "audio",
       "driveId": "1XAJiKG_NBJ1fM_Zxj0p0fxWSMH1oRIYp",
       "source": "https://drive.google.com/file/d/1XAJiKG_NBJ1fM_Zxj0p0fxWSMH1oRIYp/view?usp=drive_link",
-      "role": "Voice-over"
+      "role": "Voice-over",
+      "platform": "Paradigm",
+      "responsibilities": "I recorded the closing lines of Paradigm’s 30 Minit in Malay."
     },
     {
       "key": "voice2",
@@ -163,7 +181,8 @@ const portfolio = {
       "media": "audio",
       "driveId": "1Am6fwZm_RvxKGD1N_x4LGTh62wwHZU2Y",
       "source": "https://drive.google.com/file/d/1Am6fwZm_RvxKGD1N_x4LGTh62wwHZU2Y/view?usp=drive_link",
-      "role": "Voice-over"
+      "role": "Voice-over",
+      "responsibilities": "I recorded the voice-over for this piece featuring Mira Filzah."
     },
     {
       "key": "poster",
@@ -175,7 +194,8 @@ const portfolio = {
       "cover": "assets/poster.png",
       "driveId": "1Zp8A3kDgNLWuoQOWYnbLXpXtg7Y19gd3",
       "source": "https://drive.google.com/file/d/1Zp8A3kDgNLWuoQOWYnbLXpXtg7Y19gd3/view?usp=drive_link",
-      "role": "Graphic design"
+      "role": "Graphic design",
+      "responsibilities": "I designed the workshop poster, arranging the event details so readers can find the key information at a glance."
     },
     {
       "key": "kupon",
@@ -187,7 +207,8 @@ const portfolio = {
       "cover": "assets/kupon.png",
       "driveId": "1bZjltIdHcNXuTACJTy5swB9O1c8K1sTn",
       "source": "https://drive.google.com/file/d/1bZjltIdHcNXuTACJTy5swB9O1c8K1sTn/view?usp=drive_link",
-      "role": "Graphic design"
+      "role": "Graphic design",
+      "responsibilities": "I designed the Y.E.S coupon, highlighting the offer and its terms."
     }
   ],
   "certificates": [

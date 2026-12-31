@@ -156,12 +156,26 @@ function renderWorks() {
   moreButton.setAttribute("aria-expanded", String(showAll && hasMore));
 }
 
+const cutSelector = document.querySelector("#project-cuts");
+const cutButtons = [...cutSelector.querySelectorAll("[data-cut]")];
+for (const button of cutButtons) {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    const cut = portfolio.works.find(work => work.key === button.dataset.cut);
+    if (cut) openProject(cut);
+  });
+}
+
 function openProject(project) {
   stopPreview();
-  dialogRole.textContent = "My role · " + project.role;
+  cutSelector.hidden = !cutButtons.some(button => button.dataset.cut === project.key);
+  for (const button of cutButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.cut === project.key));
+  }
+  dialogRole.textContent = project.role;
   dialogTitle.textContent = project.title;
-  dialogCategory.textContent = project.type;
-  dialogDescription.textContent = project.description;
+  dialogCategory.textContent = [project.platform, project.type].filter(Boolean).join(" · ");
+  dialogDescription.textContent = project.responsibilities || project.description;
   dialogSource.href = project.source;
   dialogViewer.replaceChildren();
 
@@ -183,8 +197,10 @@ function openProject(project) {
     dialogViewer.append(player);
   }
 
-  workDialog.showModal();
-  workDialog.scrollTop = 0;
+  if (!workDialog.open) {
+    workDialog.showModal();
+    workDialog.scrollTop = 0;
+  }
 }
 
 for (const filter of projectFilters) {
@@ -763,11 +779,143 @@ document.addEventListener("focusin", e => {
 });
 const links = [...nav.querySelectorAll("a")];
 const sections = links.map(link => document.querySelector(link.hash));
+function initializeCareerStatistics() {
+  const stats = document.querySelector("#career-statistics");
+  stats.querySelector("#stat-platforms").textContent = new Set(
+    [...document.querySelectorAll("#career-highlights .networks img")].map(logo => logo.alt)
+  ).size;
+  stats.querySelector("#stat-projects").textContent = portfolio.works.length;
+  stats.querySelector(".stat-heading p").hidden = false;
+  if (!allowMotion.matches || !("IntersectionObserver" in window)) return;
+
+  // Keep the final counts available to assistive technology during the animation.
+  const counts = [...stats.querySelectorAll("dd")].map(cell => {
+    const total = Number(cell.textContent);
+    const final = document.createElement("span");
+    final.className = "sr-only";
+    final.textContent = total;
+    const display = document.createElement("span");
+    display.setAttribute("aria-hidden", "true");
+    display.textContent = "0";
+    cell.replaceChildren(final, display);
+    return {display, total};
+  });
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    const start = performance.now();
+    function count(now) {
+      const t = allowMotion.matches ? Math.min(1, Math.max(0, now - start) / 950) : 1;
+      const progress = 1 - (1 - t) ** 3;
+      for (const {display, total} of counts) {
+        const value = String(Math.round(total * progress));
+        if (display.textContent !== value) display.textContent = value;
+      }
+      if (t < 1) requestAnimationFrame(count);
+    }
+    requestAnimationFrame(count);
+  }, {threshold:.15});
+  observer.observe(stats);
+}
+
+function initializeEditingTimeline() {
+  const timeline = document.querySelector(".edit-timeline");
+  const header = siteHeader;
+  const scrubber = timeline.querySelector("#edit-scrub");
+  const sequence = timeline.querySelector(".edit-sequence");
+  const toggle = timeline.querySelector("#edit-toggle");
+  const tracks = timeline.querySelector("#edit-tracks");
+  const clock = timeline.querySelector(".edit-clock span");
+  const chapters = [...timeline.querySelectorAll(".edit-chapters a")];
+  const targets = chapters.map(link => document.querySelector(link.hash));
+  const framesPerSecond = 25;
+  const framesPerClip = scrubber.max / chapters.length;
+  let stops, previousFrame, current;
+  timeline.hidden = false;
+
+  // Map a one-minute sequence to the changing page length, including filtered work.
+  function measure() {
+    const height = header.offsetHeight;
+    document.documentElement.style.scrollPaddingTop = height + "px";
+    const limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const start = target => Math.min(limit, Math.max(0, target.getBoundingClientRect().top + scrollY - height));
+    const work = start(targets[2]);
+    // The contact section is shorter than most viewports. Its clip ends at the footer.
+    const contact = Math.max((work + limit) / 2, start(targets[3]) - (innerHeight - height) * .65);
+    stops = [0, start(targets[1]), work, Math.min(limit, contact), limit];
+    update();
+  }
+
+  function update() {
+    const y = Math.max(0, scrollY);
+    let i = 0;
+    while (i < chapters.length - 1 && y >= stops[i+1] - 1) i++;
+    const length = stops[i+1] - stops[i];
+    const fraction = length > 0 ? Math.min(1, Math.max(0, (y - stops[i]) / length)) : 1;
+    const frame = Math.round((i + fraction) * framesPerClip);
+    if (frame === previousFrame && current === chapters[i]) return;
+    previousFrame = frame;
+    if (current !== chapters[i]) {
+      current?.removeAttribute("aria-current");
+      current = chapters[i];
+      current.setAttribute("aria-current", "location");
+    }
+    const two = n => String(n).padStart(2,"0");
+    const seconds = Math.floor(frame / framesPerSecond);
+    const timecode = [Math.floor(seconds / 60), seconds % 60, frame % framesPerSecond].map(two).join(":");
+    clock.textContent = timecode;
+    scrubber.value = frame;
+    scrubber.setAttribute("aria-valuetext", current.textContent + " · " + timecode);
+    sequence.style.setProperty("--head", (frame / scrubber.max * 100) + "%");
+  }
+
+  scrubber.addEventListener("input", () => {
+    const position = scrubber.valueAsNumber / framesPerClip;
+    const i = Math.min(chapters.length - 1, Math.floor(position));
+    const top = position === chapters.length ? document.documentElement.scrollHeight :
+      stops[i] + (position - i) * (stops[i+1] - stops[i]);
+    window.scrollTo({top, behavior:"instant"});
+    update();
+  });
+  function setExpanded(expanded) {
+    tracks.hidden = !expanded;
+    const label = tracks.hidden ? "Expand timeline" : "Collapse timeline";
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+  }
+
+  toggle.addEventListener("click", () => {
+    const top = scrollY;
+    const atEnd = top >= stops[stops.length - 1] - 2;
+    setExpanded(tracks.hidden);
+    // Let the header resize without pushing the current section under it.
+    window.scrollTo({top: atEnd ? document.documentElement.scrollHeight : top, behavior:"instant"});
+    measure();
+    markActive();
+  });
+  setExpanded(innerHeight > 500);
+  measure();
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    observer.observe(document.body);
+  }
+  window.addEventListener("resize", measure);
+  window.addEventListener("scroll", update, {passive:true});
+}
+
+const siteHeader = document.querySelector(".site-header");
+initializeEditingTimeline();
+initializeCareerStatistics();
+
 function markActive() {
+  const navEdge = siteHeader.offsetHeight + 1;
   const atEnd = Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight - 2;
   let active = 0;
   sections.forEach((section,i) => {
-    if (section.getBoundingClientRect().top <= 120 || atEnd) active = i;
+    if (section.getBoundingClientRect().top <= navEdge || atEnd) active = i;
   });
   if (!links[active].hasAttribute("aria-current")) {
     nav.querySelector("[aria-current]")?.removeAttribute("aria-current");

@@ -7,9 +7,9 @@
   <meta name="description" content="Watch IZZAT’s one-minute showreel and explore his work in TV drama, trailers, social media, voice-over, graphic design and AI production.">
   <title>IZZAT | Video Editing Portfolio</title>
   <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css?v=21">
-  <script src="works.js?v=7" defer></script>
-  <script src="portfolio.js?v=15" defer></script>
+  <link rel="stylesheet" href="styles.css?v=22">
+  <script src="works.js?v=8" defer></script>
+  <script src="portfolio.js?v=16" defer></script>
   <script src="studio.js?v=1" defer></script>
   <script src="assistant.js?v=15" data-endpoint="https://tanya-ijat.muhdizzat-dmt.workers.dev/ask" defer></script>
   <link rel="stylesheet" href="peek.css?v=2">
@@ -31,6 +31,34 @@
       <a class="resume-link" href="https://drive.google.com/uc?export=download&amp;id=1rQFgWka8eQFbkHi1QlHVATew8mONOR7e" download referrerpolicy="no-referrer">Download resume <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
       <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 16h18"/></svg></button>
     </div>
+    <nav class="edit-timeline" aria-label="Interactive editing timeline" hidden>
+      <div class="wrap edit-desk">
+        <div class="edit-clock" aria-hidden="true">Timeline <span>00:00:00</span></div>
+        <div class="edit-sequence">
+          <div class="edit-ruler" aria-hidden="true">
+            <span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span>
+          </div>
+          <input id="edit-scrub" type="range" min="0" max="1500" value="0"
+                 aria-label="Scrub through the portfolio" title="Drag to explore the portfolio">
+          <div id="edit-tracks">
+            <div class="edit-broll" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="edit-chapters">
+              <a href="#mula">Home</a>
+              <a href="#drama-credits">Drama</a>
+              <a href="#karya">Work</a>
+              <a href="#hubungi">Contact</a>
+            </div>
+            <div class="edit-audio" aria-hidden="true">
+              <svg viewBox="0 0 1064 36" preserveAspectRatio="none"><use href="#intro-wave"/></svg>
+            </div>
+          </div>
+          <span class="edit-head" aria-hidden="true"></span>
+        </div>
+        <button type="button" id="edit-toggle" aria-controls="edit-tracks" aria-expanded="true" aria-label="Collapse timeline">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+      </div>
+    </nav>
   </header>
 
   <main id="kandungan" tabindex="-1">
@@ -72,7 +100,7 @@
         </button>
         <button id="scrub" type="button" aria-label="Play the intro from this position" aria-haspopup="dialog" aria-controls="site-intro" hidden>
           <svg class="waveform" viewBox="0 0 1064 36" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M2 17v2M6 17v2M10 17v2M14 17v2M18 17v2M22 17v2M26 17v2M30 17v2M34 14v8M38 12v12M42 15v6M46 15v6M50 14v8M54 14v8M58 13v10M62 12v12M66 14v8M70 14v8M74 15v6M78 15v6M82 15v6M86 15v6M90 16v4M94 16v4M98 16v4M102 16v4M106 16v4M110 16v4M114 17v2M118 17v2M122 17v2M126 17v2M130 17v2M134 17v2M138 17v2M142 17v2M146 17v2M150 17v2M154 17v2M158 17v2M162 17v2M166 17v2M170 17v2M174 17v2M178 17v2M182 17v2M186 17v2M190 17v2M194 17v2M198 17v2M202 17v2M206 17v2M210 17v2M214 17v2M218 17v2M222 17v2M226 17v2M230 17v2M234 17v2M238 17v2M242 17v2M246 17v2M250 17v2M254 17v2M258 17v2M262 17v2M266 17v2M270 17v2M274 17v2M278 17v2M282 17v2M286 17v2M290 17v2M294 17v2M298 17v2M302 17v2M306 17v2M310 17v2M314 17v2M318 17v2M322 17v2M326 17v2M330 17v2M334 17v2M338 17v2M342 17v2M346 17v2M350 17v2M354 17v2M358 17v2M362 17v2M366 17v2M370 17v2M374 17v2M378 17v2M382 3v30M386 2v32M390 5v26M394 7v22M398 8v20M402 10v16M406 11v14M410 12v12M414 13v10M418 14v8M422 14v8M426 15v6M430 15v6M434 16v4M438 16v4M442 16v4M446 11v14M450 10v16M454 10v16M458 11v14M462 12v12M466 12v12M470 13v10M474 13v10M478 14v8M482 14v8M486 14v8M490 15v6M494 15v6M498 15v6M502 16v4M506 12v12M510 7v22M514 7v22M518 7v22M522 7v22M526 8v20M530 9v18M534 9v18M538 10v16M542 10v16M546 11v14M550 11v14M554 12v12M558 12v12M562 13v10M566 13v10M570 13v10M574 14v8M578 14v8M582 14v8M586 14v8M590 15v6M594 15v6M598 15v6M602 15v6M606 15v6M610 16v4M614 16v4M618 16v4M622 16v4M626 16v4M630 16v4M634 16v4M638 17v2M642 17v2M646 17v2M650 17v2M654 17v2M658 17v2M662 17v2M666 17v2M670 17v2M674 17v2M678 17v2M682 17v2M686 17v2M690 17v2M694 17v2M698 17v2M702 17v2M706 17v2M710 17v2M714 17v2M718 17v2M722 17v2M726 17v2M730 17v2M734 17v2M738 17v2M742 17v2M746 17v2M750 17v2M754 17v2M758 17v2M762 17v2M766 17v2M770 17v2M774 17v2M778 17v2M782 17v2M786 17v2M790 17v2M794 17v2M798 17v2M802 17v2M806 17v2M810 17v2M814 17v2M818 17v2M822 17v2M826 17v2M830 17v2M834 17v2M838 17v2M842 17v2M846 17v2M850 17v2M854 17v2M858 17v2M862 17v2M866 17v2M870 17v2M874 17v2M878 17v2M882 17v2M886 17v2M890 17v2M894 17v2M898 17v2M902 17v2M906 17v2M910 17v2M914 17v2M918 17v2M922 17v2M926 17v2M930 17v2M934 17v2M938 17v2M942 17v2M946 17v2M950 17v2M954 17v2M958 17v2M962 17v2M966 17v2M970 17v2M974 17v2M978 17v2M982 17v2M986 17v2M990 17v2M994 17v2M998 17v2M1002 17v2M1006 17v2M1010 17v2M1014 17v2M1018 17v2M1022 17v2M1026 17v2M1030 17v2M1034 17v2M1038 17v2M1042 17v2M1046 17v2M1050 17v2M1054 17v2M1058 17v2M1062 17v2"/>
+            <path id="intro-wave" d="M2 17v2M6 17v2M10 17v2M14 17v2M18 17v2M22 17v2M26 17v2M30 17v2M34 14v8M38 12v12M42 15v6M46 15v6M50 14v8M54 14v8M58 13v10M62 12v12M66 14v8M70 14v8M74 15v6M78 15v6M82 15v6M86 15v6M90 16v4M94 16v4M98 16v4M102 16v4M106 16v4M110 16v4M114 17v2M118 17v2M122 17v2M126 17v2M130 17v2M134 17v2M138 17v2M142 17v2M146 17v2M150 17v2M154 17v2M158 17v2M162 17v2M166 17v2M170 17v2M174 17v2M178 17v2M182 17v2M186 17v2M190 17v2M194 17v2M198 17v2M202 17v2M206 17v2M210 17v2M214 17v2M218 17v2M222 17v2M226 17v2M230 17v2M234 17v2M238 17v2M242 17v2M246 17v2M250 17v2M254 17v2M258 17v2M262 17v2M266 17v2M270 17v2M274 17v2M278 17v2M282 17v2M286 17v2M290 17v2M294 17v2M298 17v2M302 17v2M306 17v2M310 17v2M314 17v2M318 17v2M322 17v2M326 17v2M330 17v2M334 17v2M338 17v2M342 17v2M346 17v2M350 17v2M354 17v2M358 17v2M362 17v2M366 17v2M370 17v2M374 17v2M378 17v2M382 3v30M386 2v32M390 5v26M394 7v22M398 8v20M402 10v16M406 11v14M410 12v12M414 13v10M418 14v8M422 14v8M426 15v6M430 15v6M434 16v4M438 16v4M442 16v4M446 11v14M450 10v16M454 10v16M458 11v14M462 12v12M466 12v12M470 13v10M474 13v10M478 14v8M482 14v8M486 14v8M490 15v6M494 15v6M498 15v6M502 16v4M506 12v12M510 7v22M514 7v22M518 7v22M522 7v22M526 8v20M530 9v18M534 9v18M538 10v16M542 10v16M546 11v14M550 11v14M554 12v12M558 12v12M562 13v10M566 13v10M570 13v10M574 14v8M578 14v8M582 14v8M586 14v8M590 15v6M594 15v6M598 15v6M602 15v6M606 15v6M610 16v4M614 16v4M618 16v4M622 16v4M626 16v4M630 16v4M634 16v4M638 17v2M642 17v2M646 17v2M650 17v2M654 17v2M658 17v2M662 17v2M666 17v2M670 17v2M674 17v2M678 17v2M682 17v2M686 17v2M690 17v2M694 17v2M698 17v2M702 17v2M706 17v2M710 17v2M714 17v2M718 17v2M722 17v2M726 17v2M730 17v2M734 17v2M738 17v2M742 17v2M746 17v2M750 17v2M754 17v2M758 17v2M762 17v2M766 17v2M770 17v2M774 17v2M778 17v2M782 17v2M786 17v2M790 17v2M794 17v2M798 17v2M802 17v2M806 17v2M810 17v2M814 17v2M818 17v2M822 17v2M826 17v2M830 17v2M834 17v2M838 17v2M842 17v2M846 17v2M850 17v2M854 17v2M858 17v2M862 17v2M866 17v2M870 17v2M874 17v2M878 17v2M882 17v2M886 17v2M890 17v2M894 17v2M898 17v2M902 17v2M906 17v2M910 17v2M914 17v2M918 17v2M922 17v2M926 17v2M930 17v2M934 17v2M938 17v2M942 17v2M946 17v2M950 17v2M954 17v2M958 17v2M962 17v2M966 17v2M970 17v2M974 17v2M978 17v2M982 17v2M986 17v2M990 17v2M994 17v2M998 17v2M1002 17v2M1006 17v2M1010 17v2M1014 17v2M1018 17v2M1022 17v2M1026 17v2M1030 17v2M1034 17v2M1038 17v2M1042 17v2M1046 17v2M1050 17v2M1054 17v2M1058 17v2M1062 17v2"/>
           </svg>
           <span class="needle"></span>
         </button>
@@ -141,6 +169,31 @@
           </a>
         </li>
       </ul>
+    </section>
+
+    <section class="wrap career-stats" id="career-statistics" aria-labelledby="stats-title" data-reveal>
+      <div class="stat-heading">
+        <h2 id="stats-title">Career Statistics<span>.</span></h2>
+        <p hidden><span id="stat-platforms"></span> TV &amp; streaming platforms <span aria-hidden="true">/</span> <span id="stat-projects"></span> portfolio projects</p>
+      </div>
+      <div class="stat-groups">
+        <div>
+          <h3>TV Drama</h3>
+          <dl>
+            <div><dt>Episode edited</dt><dd>1</dd></div>
+            <div><dt>Trailers</dt><dd>10</dd></div>
+            <div><dt>Highlights</dt><dd>6</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3>AI Production</h3>
+          <dl>
+            <div><dt>Drama episodes</dt><dd>14</dd></div>
+            <div><dt>TV commercial</dt><dd>1</dd></div>
+            <div><dt>Title videos</dt><dd>3</dd></div>
+          </dl>
+        </div>
+      </div>
     </section>
 
     <section class="wrap bio section" id="about" aria-labelledby="bio-title">
@@ -371,17 +424,41 @@
   <dialog class="work-dialog" id="work-dialog" aria-labelledby="project-title">
     <div class="dialog-content">
       <div class="dialog-top">
-        <p class="dialog-category" id="project-category"></p>
+        <p class="role">Project Breakdown</p>
         <form method="dialog">
           <button class="close-dialog" type="submit" aria-label="Close preview" autofocus><span aria-hidden="true">×</span></button>
         </form>
       </div>
-      <h2 id="project-title"></h2>
-      <p class="project-role" id="project-role"></p>
-      <p class="project-description" id="project-description"></p>
-      <div class="dialog-viewer" id="project-viewer"></div>
-      <div class="dialog-actions">
-        <a class="button button-secondary" id="project-source" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>
+      <div class="breakdown">
+        <div class="breakdown-heading">
+          <p class="dialog-category" id="project-category"></p>
+          <h2 id="project-title"></h2>
+        </div>
+        <div class="breakdown-media">
+          <div class="dialog-viewer" id="project-viewer"></div>
+          <div id="project-cuts" role="group" aria-label="Choose a video" hidden>
+            <button type="button" data-cut="dendam" aria-controls="project-viewer">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></svg>
+              Episode 8 clip
+            </button>
+            <button type="button" data-cut="trailer" aria-controls="project-viewer">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></svg>
+              Week 3 trailer
+            </button>
+          </div>
+        </div>
+        <div class="breakdown-credit">
+          <dl aria-live="polite" aria-atomic="true">
+            <dt>My role</dt>
+            <dd id="project-role"></dd>
+            <dt>Responsibilities</dt>
+            <dd id="project-description" class="project-description"></dd>
+          </dl>
+          <a class="text-link" id="project-source" target="_blank" rel="noopener noreferrer">
+            Open in Google Drive
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+          </a>
+        </div>
       </div>
     </div>
   </dialog>
