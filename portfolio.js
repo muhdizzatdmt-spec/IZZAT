@@ -492,9 +492,15 @@ function initializeShowreel() {
     dialog.showModal();
     player.src = player.dataset.src;
     player.muted = false;
-    player.play().catch(e => {
-      if (e.name === "NotSupportedError" && dialog.open) error.hidden = false;
-    });
+    const play = () => {
+      if (!dialog.open) return;
+      player.play().catch(e => {
+        if (e.name === "NotSupportedError" && dialog.open) error.hidden = false;
+      });
+    };
+    // The optional director slate defers the start until the clap is over.
+    const start = new CustomEvent("showreel-start", {cancelable: true, detail: {play}});
+    if (dialog.dispatchEvent(start)) play();
   });
   player.addEventListener("error", () => {
     if (dialog.open) error.hidden = false;

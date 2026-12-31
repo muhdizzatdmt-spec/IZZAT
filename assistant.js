@@ -110,11 +110,16 @@
   }
   // Only deliberate interactions get a cue. Animation loops and typing stay silent.
   const cues={open:[440,659.25],tap:[523.25],send:[392],reply:[523.25,783.99]};
+  function getAudio(){
+    if(!AudioEngine||!soundOn||document.hidden)return null;
+    if(!audio||audio.state==='closed')audio=new AudioEngine();
+    if(audio.state!=='running')audio.resume().catch(()=>{});
+    return audio;
+  }
   function cue(name){
     if(!AudioEngine||!soundOn||document.hidden||document.querySelector('dialog[open]'))return;
     try {
-      if(!audio||audio.state==='closed')audio=new AudioEngine();
-      if(audio.state!=='running')audio.resume().catch(()=>{});
+      getAudio();
       silence();
       output=audio.createGain();
       // A brief hold at the peak keeps the chime audible on small speakers.
@@ -261,7 +266,7 @@
   }
   function play(name) {
     state=name;
-    if(document.hidden || document.querySelector('dialog[open]') || motion.matches || navigator.connection?.saveData){
+    if(figure.classList.contains('editing') || document.hidden || document.querySelector('dialog[open]') || motion.matches || navigator.connection?.saveData){
       active?.pause();
       if(active) active.hidden=true;
       poster.hidden=false;
@@ -415,5 +420,8 @@
   motion.addEventListener('change',sync);
   for(const dialog of document.querySelectorAll('dialog'))new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
   sync();
+  if(typeof initializeMascotStudio==='function'){
+    initializeMascotStudio({root, close, play, motion, getAudio, cue});
+  }
 })();
 
