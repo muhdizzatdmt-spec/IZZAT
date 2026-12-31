@@ -7,6 +7,14 @@ function initializeMascotStudio({root, close, play, motion, getAudio, cue}) {
   const reel = document.querySelector('#reel-dialog');
   const sheet = document.createElement('style');
   sheet.textContent = `
+    #toggle #figure {transition:opacity .14s ease}
+    #toggle.peeking #figure {opacity:0}
+    #toggle .chat-icon {display:none}
+    :host(.in-nav) #toggle.peeking .chat-icon {
+      display:block;position:absolute;left:10px;top:12px;width:20px;height:20px
+    }
+    :host(.stacked) #toggle.peeking .chat-icon {left:calc(50% - 10px)}
+    @media(prefers-reduced-motion:reduce) {#toggle #figure {transition:none}}
     #tour-start {background:linear-gradient(110deg,#12323e,#18232f);border-color:#64e6fb50;font-weight:700}
     #tour-start:hover {border-color:var(--a);color:var(--a)}
     #tour {position:fixed;z-index:2;pointer-events:auto;left:50%;transform:translateX(-50%);
@@ -31,6 +39,12 @@ function initializeMascotStudio({root, close, play, motion, getAudio, cue}) {
     #tour-track {position:absolute;inset:auto 0 0;height:3px;background:#273644}
     #tour-track i {display:block;height:100%;background:var(--a);transition:width .35s ease}
     #tour-pause.paused .pause,#tour-pause:not(.paused) .play {display:none}
+    @media(min-width:691px) and (min-height:511px) and (max-height:800px) {
+      #tour[data-stop="karya"] {padding-block:6px 8px;bottom:max(8px,env(safe-area-inset-bottom))}
+      #tour[data-stop="karya"] #figure {width:50px;height:63px}
+      #tour[data-stop="karya"] #tour-copy b {font-size:17px}
+      #tour[data-stop="karya"] #tour-copy span {font-size:13px;line-height:1.28}
+    }
     @media(max-width:690px){
       #tour {grid-template-columns:50px minmax(0,1fr);padding:12px 14px 11px;gap:8px 12px;
         width:min(460px,calc(100% - 20px));bottom:max(10px,env(safe-area-inset-bottom));border-radius:16px}
@@ -93,14 +107,47 @@ function initializeMascotStudio({root, close, play, motion, getAudio, cue}) {
   const back = get('#tour-back');
   const next = get('#tour-next');
   const pause = get('#tour-pause');
+  // One character moves between the launcher and the preview strip.
+  // Give the visitor a single automatic greeting, then respond to chosen cuts.
+  const preview = document.querySelector('#reel-loop');
+  const peek = document.querySelector('.cut-selector .peek');
+  if (preview && peek) {
+    toggle.insertAdjacentHTML('beforeend', `
+      <svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 11a9 9 0 0 1-9 9H4l1.3-3.4A9 9 0 1 1 21 11Z M8 10h8m-8 4h5"/>
+      </svg>`);
+    let greeted = false;
+    function endPeek() {
+      peek.classList.remove('visiting');
+      toggle.classList.remove('peeking');
+    }
+    preview.addEventListener('previewcut', ({detail}) => {
+      if ((greeted && !detail.manual) || motion.matches || navigator.connection?.saveData ||
+          document.hidden || preview.paused || toggle.hidden || peek.classList.contains('visiting') ||
+          toggle.matches(':active, :focus-visible') || document.querySelector('dialog[open]')) return;
+      const strip = peek.parentElement.getBoundingClientRect();
+      if (strip.top < document.querySelector('.site-header').offsetHeight + 32 || strip.top + 44 > innerHeight) return;
+      greeted = true;
+      toggle.classList.add('peeking');
+      peek.classList.add('visiting');
+    });
+    for (const event of ['animationend', 'animationcancel']) {
+      peek.addEventListener(event, e => { if (e.target === peek) endPeek(); });
+    }
+    preview.addEventListener('pause', endPeek);
+    toggle.addEventListener('pointerdown', endPeek);
+    toggle.addEventListener('focus', endPeek);
+    motion.addEventListener('change', endPeek);
+  }
+
   const steps = [
     ['showreel','Showreel','Start with a minute of IZZAT’s drama, trailer and AI work.'],
+    ['karya','Selected Work','Use the filters to explore drama, social videos, AI work and more.'],
     ['featured','Featured Project','Explore the editing choices behind three projects.'],
     ['career-highlights','Career Highlights','Select a TV3, Astro or iQIYI credit to see the drama poster.'],
     ['about','Behind the Edit','Meet IZZAT and watch a weekly trailer he edited for Astro.'],
     ['what-i-do','What I Do','Follow IZZAT from event filming and live sound to the editing room.'],
     ['drama-credits','Drama Credits','See which series IZZAT worked on and what he edited.'],
-    ['karya','Selected Work','Use the filters to explore drama, social videos, AI work and more.'],
     ['tools','Software & Tools','See the editing, sound and AI tools IZZAT uses in production.'],
     ['pengalaman','Experience','Trace IZZAT’s path from an audio internship to editing TV drama.'],
     ['sijil','Certificates & Training','Open a certificate to take a closer look at IZZAT’s training.'],
@@ -129,8 +176,30 @@ function initializeMascotStudio({root, close, play, motion, getAudio, cue}) {
     const top = nav + 12;
     const available = Math.max(0,bottom-top);
     const offset = Math.max(0,(available-section.offsetHeight)/2);
-    let y = 0;
-    for (let el=section; el; el=el.offsetParent) y += el.offsetTop;
+    // Measure the layout independently of any slide-in animation.
+    function pageTop(element) {
+      let position = 0;
+      for (let el=element; el; el=el.offsetParent) position += el.offsetTop;
+      return position;
+    }
+    let y = pageTop(section);
+    // Keep the first row and its controls above the tour, including when
+    // the timeline is open. Use the start of the first row on tall grids.
+    const first = section.id==='karya' && section.querySelector('.project');
+    if (first) {
+      const filters = section.querySelector('.filters');
+      const controls = section.querySelector('.showcase-controls');
+      const last = controls.hidden ? first : controls;
+      const end = pageTop(last) - y + last.offsetHeight;
+      const overflow = Math.max(0,end - (bottom-nav) - 6);
+      if (overflow) {
+        const filterStart = pageTop(filters) - y - 8;
+        const cardStart = pageTop(first) - y - 8;
+        y += overflow <= filterStart ? filterStart : Math.max(cardStart, overflow);
+      }
+      window.scrollTo({top:y-nav,behavior:motion.matches?'instant':'smooth'});
+      return;
+    }
     // On small screens, keep the actions above the guide even when the
     // entire feature (including its background video) cannot fit.
     if (section.id==='featured' && section.offsetHeight>available) {
@@ -146,7 +215,8 @@ function initializeMascotStudio({root, close, play, motion, getAudio, cue}) {
   function visit(index) {
     if (tour.hidden || index<0 || index>=steps.length) return;
     step = index;
-    const [,title,text] = steps[step];
+    const [id,title,text] = steps[step];
+    tour.dataset.stop = id;
     const last = step === steps.length-1;
     get('#tour-copy small').textContent = 'Portfolio tour  ' + number(step+1) + ' / ' + number(steps.length);
     get('#tour-copy b').textContent = title;
@@ -156,7 +226,7 @@ function initializeMascotStudio({root, close, play, motion, getAudio, cue}) {
     next.querySelector('span').textContent = last?'Finish':'Next';
     back.disabled = step===0;
     pause.hidden = last;
-    play(step===0?'wave':steps[step][0]==='pengalaman'?'resume':'thumb');
+    play(step===0?'wave':id==='pengalaman'?'resume':'thumb');
     positionStop();
     pace(automatic);
   }

@@ -13,6 +13,34 @@ const previewLimit = 6;
 const allowMotion = matchMedia("(prefers-reduced-motion: no-preference)");
 let stopPreview = () => {};
 
+// Keep the hero, the moving gallery and the featured film from competing
+// when two sections share the screen. Controls retain their own pause state.
+const motionRegions = new Map();
+let activeRegion;
+function focusMotion(target) {
+  if (activeRegion === target) return;
+  motionRegions.get(activeRegion)?.sync(false);
+  activeRegion = target;
+  motionRegions.get(target)?.sync(true);
+}
+const regionObserver = "IntersectionObserver" in window && new IntersectionObserver(entries => {
+  for (const {target, intersectionRatio} of entries) {
+    const region = motionRegions.get(target);
+    region.ratio = intersectionRatio >= region.minimum ? intersectionRatio : 0;
+  }
+  let best;
+  for (const [target, region] of motionRegions) {
+    if (region.ratio > (motionRegions.get(best)?.ratio || 0)) best = target;
+  }
+  focusMotion(best);
+}, { threshold: [.2, .3, .35, .5, .65, .8, .95, 1] });
+
+function watchMotion(target, minimum, sync) {
+  if (!regionObserver) return;
+  motionRegions.set(target, {minimum, sync, ratio: 0});
+  regionObserver.observe(target);
+}
+
 function attachPreview(button, container, project) {
   if (!project.clip) return;
   let clip, pending;
@@ -205,7 +233,10 @@ function initializeShowcase() {
   }
   bar.querySelector("#showcase-prev").addEventListener("click", () => manual(-1));
   bar.querySelector("#showcase-next").addEventListener("click", () => manual(1));
-  toggle.addEventListener("click", () => setPlaying(!playing));
+  toggle.addEventListener("click", () => {
+    if (!playing) focusMotion(projectList);
+    setPlaying(!playing);
+  });
   projectList.addEventListener("scroll", () => {
     if (bar.hidden) return;
     updatePosition();
@@ -231,12 +262,10 @@ function initializeShowcase() {
   allowMotion.addEventListener("change", () => setPlaying(automatic()));
   const modals = new MutationObserver(schedule);
   document.querySelectorAll("dialog").forEach(dialog => modals.observe(dialog,{attributeFilter:["open"]}));
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .35;
-      schedule();
-    }, {threshold:.35}).observe(projectList);
-  }
+  watchMotion(projectList, .35, active => {
+    visible = active;
+    schedule();
+  });
   if ("ResizeObserver" in window) new ResizeObserver(measure).observe(projectList);
   else window.addEventListener("resize", measure);
   setPlaying(playing);
@@ -511,7 +540,10 @@ function initializeCinema() {
     overActions = false;
     sync();
   });
-  toggle.addEventListener("click", () => setMotion(!enabled));
+  toggle.addEventListener("click", () => {
+    if (!enabled) focusMotion(stage);
+    setMotion(!enabled);
+  });
   allowMotion.addEventListener("change", () => setMotion(allowMotion.matches && !navigator.connection?.saveData));
   stage.querySelectorAll("[data-step]").forEach(button => {
     button.addEventListener("click", () => select(Number(button.dataset.step)));
@@ -559,12 +591,10 @@ function initializeCinema() {
   document.querySelectorAll("dialog").forEach(dialog => {
     dialogs.observe(dialog, {attributes: true, attributeFilter: ["open"]});
   });
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      onscreen = entry.intersectionRatio >= 0.3;
-      sync();
-    }, {threshold: 0.3}).observe(stage);
-  }
+  watchMotion(stage, .3, active => {
+    onscreen = active;
+    sync();
+  });
   stage.hidden = false;
   select(0);
 }
@@ -587,7 +617,7 @@ function initializeShowreel() {
   const cuts = [...selector.querySelectorAll(".cut-buttons button")];
   const cutLabel = selector.querySelector(".cut-label b");
   let currentCut = 0;
-  function trackCut() {
+  function trackCut(manual = false) {
     if (!preview.duration) return;
     const position = preview.currentTime / preview.duration * cuts.length;
     const index = Math.min(cuts.length - 1, Math.floor(position));
@@ -598,6 +628,7 @@ function initializeShowreel() {
         button.setAttribute("aria-pressed", String(i === index));
         button.style.setProperty("--done", i < index ? "100%" : "0%");
       });
+      preview.dispatchEvent(new CustomEvent("previewcut", {detail: {manual}}));
     }
     cuts[index].style.setProperty("--done", (position - index) * 100 + "%");
   }
@@ -609,11 +640,11 @@ function initializeShowreel() {
       }
       // Seeking while paused or in reduced motion leaves the chosen still on screen.
       preview.currentTime = (preview.duration || 19.2) * i / cuts.length + .04;
-      trackCut();
+      trackCut(true);
     });
   });
-  preview.addEventListener("timeupdate", trackCut);
-  preview.addEventListener("seeked", trackCut);
+  preview.addEventListener("timeupdate", () => trackCut());
+  preview.addEventListener("seeked", () => trackCut());
   preview.addEventListener("error", () => { selector.hidden = true; });
   selector.hidden = false;
 
@@ -638,16 +669,14 @@ function initializeShowreel() {
   }
 
   motion.addEventListener("click", () => {
+    if (!enabled) focusMotion(reel);
     enabled = !enabled;
     syncPreview();
   });
-  if (!visible) {
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .2;
-      syncPreview();
-    }, {threshold: .2});
-    observer.observe(reel);
-  }
+  watchMotion(reel, .2, active => {
+    visible = active;
+    syncPreview();
+  });
   const dialogs = new MutationObserver(syncPreview);
   document.querySelectorAll("dialog").forEach(element => {
     dialogs.observe(element, {attributes: true, attributeFilter: ["open"]});
@@ -1164,10 +1193,10 @@ function initializeEditingTimeline() {
     document.documentElement.style.setProperty("--header-height", height + "px");
     const limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     const start = target => Math.min(limit, Math.max(0, target.getBoundingClientRect().top + scrollY - height));
-    const work = start(targets[2]);
+    const middle = targets.slice(1, -1).map(start);
     // The contact section is shorter than most viewports. Its clip ends at the footer.
-    const contact = Math.max((work + limit) / 2, start(targets[3]) - (innerHeight - height) * .65);
-    stops = [0, start(targets[1]), work, Math.min(limit, contact), limit];
+    const contact = Math.max((middle.at(-1) + limit) / 2, start(targets.at(-1)) - (innerHeight - height) * .65);
+    stops = [0, ...middle, Math.min(limit, contact), limit];
     update();
   }
 

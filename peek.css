@@ -3,6 +3,7 @@
   position:absolute;
   z-index:1;
   pointer-events:none;
+  visibility:hidden;
   left:50%;
   top:0;
   font-size:clamp(58px,6vw,82px);
@@ -43,45 +44,28 @@
   background-position:-.95em -1.59em;
   filter:drop-shadow(0 2px 2px #050812aa);
 }
-@media(max-width:700px){
-  .hero-body{row-gap:80px}
-}
+/* The hands rest on the strip while the head rises from behind it. */
 @media(prefers-reduced-motion:no-preference){
-  .peek-head {
-    animation:peek-around 7s cubic-bezier(.42,0,.28,1) infinite,peek-face 7s steps(24,end) infinite;
+  .peek.visiting {
+    visibility:visible;
+    animation:peek-visit 1.85s ease both;
   }
-  .reel:has(#reel-motion.paused) .peek-head,
-  body:has(dialog[open]) .peek-head {animation-play-state:paused}
+  .peek.visiting .peek-head {
+    animation:peek-rise 1.85s cubic-bezier(.22,.75,.24,1) both,peek-face 1.85s steps(16,end) both;
+  }
 }
-/* Frames 0–48 turn left to right. Frames 49–55 close the eyelids. */
+@keyframes peek-visit {
+  0%,9%,95%,100% {opacity:0}
+  18%,85% {opacity:1}
+}
+@keyframes peek-rise {
+  0%,10%,96%,100% {transform:translateY(105%)}
+  31% {transform:translateY(-3%)}
+  49%,61% {transform:translate(-.045em,0) rotate(-4deg)}
+  76% {transform:translateY(0)}
+}
+/* The sprite's centre frame is 24. Look towards the preview label, then back. */
 @keyframes peek-face {
-  0% {background-position:-24em 0;}
-  3% {background-position:-24em 0;animation-timing-function:steps(1,end);}
-  3.25% {background-position:-49em 0;animation-timing-function:steps(6,end);}
-  4.25% {background-position:-55em 0;animation-timing-function:steps(1,end);}
-  4.65% {background-position:-55em 0;animation-timing-function:steps(6,end);}
-  6% {background-position:-49em 0;animation-timing-function:steps(1,end);}
-  6.25% {background-position:-24em 0;}
-  9% {background-position:-24em 0;}
-  21% {background-position:0em 0;}
-  28% {background-position:0em 0;}
-  40% {background-position:-24em 0;}
-  46% {background-position:-24em 0;}
-  59% {background-position:-48em 0;}
-  66% {background-position:-48em 0;}
-  78% {background-position:-24em 0;}
-  80% {background-position:-24em 0;animation-timing-function:steps(1,end);}
-  80.25% {background-position:-49em 0;animation-timing-function:steps(6,end);}
-  81.25% {background-position:-55em 0;animation-timing-function:steps(1,end);}
-  81.65% {background-position:-55em 0;animation-timing-function:steps(6,end);}
-  83% {background-position:-49em 0;animation-timing-function:steps(1,end);}
-  83.25% {background-position:-24em 0;}
-  100% {background-position:-24em 0;}
-}
-@keyframes peek-around {
-  0%,9%,40%,46%,78%,84%,100%{transform:translateY(0)}
-  15%,34%,53%,72%{transform:translateY(.045em)}
-  21%,28%{transform:translate(-.07em,-.025em) rotate(-5deg)}
-  59%,66%{transform:translate(.07em,-.025em) rotate(5deg)}
-  90%,94%{transform:translateY(.38em)}
+  0%,31%,75%,100% {background-position:-24em 0}
+  49%,59% {background-position:-8em 0}
 }
