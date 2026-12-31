@@ -11,7 +11,7 @@
   <script src="works.js?v=8" defer></script>
   <script src="portfolio.js?v=21" defer></script>
   <script src="studio.js?v=2" defer></script>
-  <script src="assistant.js?v=15" data-endpoint="https://tanya-ijat.muhdizzat-dmt.workers.dev/ask" defer></script>
+  <script src="assistant.js?v=16" data-endpoint="https://tanya-ijat.muhdizzat-dmt.workers.dev/ask" defer></script>
   <link rel="stylesheet" href="peek.css?v=3">
 </head>
 <body id="mula">
@@ -31,7 +31,7 @@
       <a class="resume-link" href="https://drive.google.com/uc?export=download&amp;id=1rQFgWka8eQFbkHi1QlHVATew8mONOR7e" download referrerpolicy="no-referrer" aria-label="Download resume"><span class="resume-copy"><span>Download </span>resume</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
       <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 16h18"/></svg></button>
     </div>
-    <nav class="edit-timeline" aria-label="Interactive editing timeline" hidden>
+    <nav class="edit-timeline" data-ask="Drag the editing timeline to navigate the site. Expand it for chapter shortcuts." aria-label="Interactive editing timeline" hidden>
       <div class="wrap edit-desk">
         <div class="edit-clock" aria-hidden="true">Timeline <span>00:00:00</span></div>
         <div class="edit-sequence">
@@ -75,7 +75,7 @@
                 <h1 id="nama">IZZAT<span>.</span></h1>
                 <div class="hero-photo"><img src="assets/ijat-portrait.jpg" width="1706" height="2560" fetchpriority="high" alt="Portrait of IZZAT"></div>
               </div>
-              <button type="button" id="intro-replay" aria-haspopup="dialog" aria-controls="site-intro" hidden>
+              <button type="button" id="intro-replay" data-ask="Replay intro below the portrait replays the opening animation." aria-haspopup="dialog" aria-controls="site-intro" hidden>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.8 7.4M3 4v6h6"/></svg>
                 Replay intro
               </button>
@@ -90,7 +90,7 @@
               <a class="button button-secondary" href="#hubungi">Contact me <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
             </div>
           </div>
-          <div class="cut-selector" role="group" aria-label="Showreel preview" data-reveal hidden>
+          <div class="cut-selector" data-ask="The preview has selectable cuts. The mascot peeks briefly on the first change and when a different playing cut is chosen." role="group" aria-label="Showreel preview" data-reveal hidden>
             <span class="peek" aria-hidden="true"><span class="peek-window"><span class="peek-head"></span></span><span class="peek-hands"></span></span>
             <div class="cut-label">
               <button type="button" id="reel-motion" aria-controls="reel-loop" aria-label="Pause preview" title="Pause preview">
@@ -115,7 +115,7 @@
           <h2 id="tajuk-karya">Selected Work<span>.</span></h2>
           <div class="gallery-actions">
             <p id="work-count" role="status"></p>
-            <div class="gallery-switch" role="group" aria-label="Project layout">
+            <div class="gallery-switch" data-ask="Selected Work follows the showreel. Use Showcase, Grid or List, filter by category and select a project to see the role and breakdown." role="group" aria-label="Project layout">
               <button type="button" data-layout="showcase" aria-controls="projects" aria-pressed="true" aria-label="Showcase view" title="Showcase view">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="12" height="14" rx="2"/><path d="M2 8v8M22 8v8"/></svg>
                 <span>Showcase</span>
@@ -424,7 +424,7 @@
     </div>
   </dialog>
 
-  <dialog id="reel-dialog" aria-labelledby="reel-title">
+  <dialog id="reel-dialog" data-ask="Watch Showreel opens the video player. Director Mode is a short clapperboard animation. Ask IZZAT includes a guided Portfolio Tour and the idle mascot enters Editing Mode. Contact options are WhatsApp and email." aria-labelledby="reel-title">
     <div class="reel-controls">
       <h2 id="reel-title">IZZAT<span>.</span> Showreel</h2>
       <a class="text-link" id="reel-original" target="_blank" rel="noopener noreferrer">Open in Drive <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>

@@ -346,37 +346,61 @@
   });
   document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!e.composedPath().includes(host))close('idle',false)});
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()});
-  const replies=[
-    [/resume|résumé|\bcv\b/,'Resume IZZAT merangkumi pengalaman kerja dan kemahiran produksi.','Download resume (PDF)',resume],
-    [/contact|hubung|whatsapp|email|hire|tempah|harga|price|how much|charge|pricing|cost|fee|budget|bajet|quote/,'Bincangkan skop projek, tempoh video dan tarikh siap terus dengan IZZAT.','Contact IZZAT','#hubungi'],
-    [/tool|software|perisian|premiere|after effect|\bai\b/,'IZZAT menggunakan Premiere Pro, After Effects dan alat AI dalam proses produksi.','View tools','#tools'],
-    [/drama|trailer|kredit|astro|iqiyi|tv3/,'IZZAT menyunting episod drama dan trailer mingguan.','View drama credits','#drama-credits'],
-    [/servis|service|event|acara|videogra/,'IZZAT menawarkan videografi acara, koordinasi audiovisual serta suntingan drama dan trailer.','View services','#what-i-do'],
-    [/experience|pengalaman|belajar|pendidikan|diploma|kerja di/,'IZZAT berlatar belakang teknologi media dan pernah bekerja dalam bidang multimedia serta kejuruteraan audio.','View experience','#pengalaman'],
-    [/portfolio|video|contoh|projek|project|work|karya/,'Lihat pilihan projek video IZZAT dan tapis mengikut kategori.','View portfolio','#karya'],
-    [/siapa|who|about|izzat|ijat|kenal/,'IZZAT ialah penyunting video di Metrowealth International Group.','About IZZAT','#about']
-  ];
+  // Use the same page content as a local fallback if the Worker is unavailable.
+  // Gallery filters and animated counters must not change the underlying figures.
+  function localReply(question){
+    const q=question.toLowerCase();
+    const all=selector=>Array.from(document.querySelectorAll(selector));
+    const catalog=typeof portfolio==='undefined'?{works:[],certificates:[]}:portfolio;
+    const go=(message,label,href)=>({message,label,href});
+    const project=catalog.works.filter(w=>q.includes(w.title.toLowerCase()));
+    if(/resume|résumé|\bcv\b/.test(q))return go('Gunakan butang di bawah untuk mendapatkan resume IZZAT.','Download resume (PDF)',resume);
+    if(/contact|hubung|whatsapp|email|hire|tempah|harga|price|how much|charge|pricing|cost|fee|budget|bajet|quote/.test(q))
+      return go('Bincangkan skop projek, tempoh video dan tarikh siap terus dengan IZZAT.','Contact IZZAT','#hubungi');
+    if(/certific|sijil|training|latihan|kursus/.test(q))
+      return go(catalog.certificates.map(c=>c.title).join(', '),'View certificates','#sijil');
+    if(/tool|software|perisian|premiere|after effect|alat ai|guna ai/.test(q)){
+      const names=all(/\bai\b/.test(q)?'.ai-tools li':'.tools-list li').map(item=>
+        Array.from(item.childNodes).filter(node=>node.nodeType===3).map(node=>node.textContent).join('').trim()
+      );
+      return go(names.filter(Boolean).join(', '),'View tools','#tools');
+    }
+    if(project.length)return go(project.map(w=>w.title+' ('+w.type+') — '+(w.responsibilities||w.description)).join(' '),'View selected work','#karya');
+    if(/statisti|statistik|jumlah episod|career stats|(?:berapa|how many|total|jumlah|bilangan).*(?:episod|trailer|highlights?|tvc|drama|commercial|iklan|title video)/.test(q)){
+      const totals=all('.stat-groups > div').map(group=>{
+        const counts=Array.from(group.querySelectorAll('dt'),dt=>{
+          const dd=dt.nextElementSibling;
+          return (dd.querySelector('.sr-only')||dd).textContent.trim()+' '+dt.textContent.toLowerCase();
+        });
+        return group.querySelector('h3').textContent+' — '+counts.join(', ');
+      });
+      return go(totals.join('. '),'View career statistics','#career-statistics');
+    }
+    if(/drama|trailer|kredit|astro|iqiyi|tv3/.test(q) && !/\bai\b/.test(q))
+      return go(all('.drama-poster-title').map(el=>el.textContent.trim()).join(', '),'View drama credits','#drama-credits');
+    if(/servis|service|event|acara|videogra/.test(q))
+      return go(all('.role-card h3').map(el=>el.textContent.trim()).join(', '),'View services','#what-i-do');
+    if(/experience|pengalaman|belajar|pendidikan|diploma|kerja di/.test(q))
+      return go(all('#pengalaman h3').map(el=>el.textContent.trim()).join(', '),'View experience','#pengalaman');
+    if(/portfolio|video|contoh|projek|project|work|karya|\bai\b/.test(q)){
+      const list=/\bai\b/.test(q)?catalog.works.filter(w=>w.category==='ai'):catalog.works;
+      return go(list.length+' selected projects — '+list.slice(0,5).map(w=>w.title).join(', ')+(list.length>5?'…':''),'View portfolio','#karya');
+    }
+    if(/show[\s-]?reel|mascot|maskot|timeline|tour|intro|mode/.test(q))
+      return go('Watch the showreel or select Take a Portfolio Tour in Ask IZZAT.','View showreel','#showreel');
+    if(/siapa|who|about|izzat|ijat|kenal/.test(q))
+      return go(all('#about .bio-copy p').map(el=>el.textContent.trim()).join(' '),'About IZZAT','#about');
+    return {};
+  }
   get('input').onfocus=()=>play('think');
   get('input').onblur=()=>{if(state==='think'&&!pending)play('idle')};
   get('form').onsubmit=async e=>{
     e.preventDefault();
     const input=get('input'),q=input.value.trim();
     if(!q||pending)return;
-    // A question about the editor's name should introduce the person, not the bot.
-    const identity=q.match(/^(siapa(?:kah)?|who(?:\s+is|['’]s))\s+(?:izzat|ijat)[\s?!.]*$/i);
-    if(identity){
-      input.value='';
-      const bio=/^who/i.test(identity[1])
-        ? 'IZZAT is a video editor based in Malaysia. He edits drama episodes and weekly trailers at Metrowealth International Group.'
-        : 'IZZAT ialah penyunting video di Malaysia. Dia menyunting episod drama dan trailer mingguan di Metrowealth International Group.';
-      say(bio,'About IZZAT','#about');
-      panel.scrollTop=0;
-      play('thumb');cue('reply');
-      return;
-    }
     if(showreel && /^show[\s-]?reel[.!?]*$/i.test(q)){
       input.value='';
-      say('Select Watch Showreel to play the full one-minute video with sound.');
+      say('Select Watch Showreel to play the full video with sound.');
       watch.focus({preventScroll:true});
       panel.scrollTop=0;
       play('thumb');cue('reply');
@@ -384,29 +408,27 @@
     }
     const task=pending=new AbortController();
     input.value='';input.blur();get('form button').disabled=true;
-    const match=replies.find(([pattern])=>pattern.test(q.toLowerCase()));
+    const reply=localReply(q);
     cue('send');say('Searching the portfolio…');play('think');panel.scrollTop=0;
     const timeout=setTimeout(()=>task.abort(),15000);
     try {
       if(!endpoint)throw Error();
-      // The existing AI profile knows the editor as IJAT. Accept either spelling.
-      const question=q.replace(/\bizzat\b/gi,'IJAT');
       const res=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify({question}),signal:task.signal});
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q}),signal:task.signal});
       if(!res.ok)throw Error();
       const {answer:text}=await res.json();
       if(pending!==task)return;
       if(typeof text!=='string'||!text.trim())throw Error();
-      say(text.replace(/\*{1,2}([^*\n]+)\*{1,2}/g, '$1').replace(/\b(?:ijat|izzat)\b/gi,'IZZAT'),match?.[2],match?.[3]);
+      say(text.replace(/\*{1,2}([^*\n]+)\*{1,2}/g, '$1').replace(/\b(?:ijat|izzat)\b/gi,'IZZAT'),reply.label,reply.href);
       cue('reply');
-      play(match?.[3]===resume?'resume':'thumb');
+      play(reply.href===resume?'resume':'thumb');
     } catch {
       if(pending!==task)return;
       const prefix=endpoint?'AI is temporarily unavailable. ':'';
-      if(match)say(prefix+match[1],match[2],match[3]);
+      if(reply.message)say(prefix+reply.message,reply.label,reply.href);
       else say(prefix+'Aku boleh bantu cari projek, servis, pengalaman atau resume.','Contact IZZAT','#hubungi');
       cue('reply');
-      play(match?.[3]===resume?'resume':'idle');
+      play(reply.href===resume?'resume':'idle');
     } finally {
       clearTimeout(timeout);
       if(pending===task)cancel();
