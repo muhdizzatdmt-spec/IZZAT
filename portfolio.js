@@ -76,7 +76,7 @@ function createSoundPattern() {
 function createProjectCard(project) {
   const card = document.createElement("article");
   card.className = "project";
-  card.dataset.reveal = "stagger";
+  if (projectList.dataset.layout !== "showcase") card.dataset.reveal = "stagger";
   card.dataset.category = project.category;
   card.dataset.project = project.key;
 
@@ -134,12 +134,124 @@ function createProjectCard(project) {
   return card;
 }
 
+// A single scrollable track keeps project cards, previews and dialogs identical
+// in all three layouts. Native snapping also handles touch and trackpad input.
+function initializeShowcase() {
+  const bar = document.querySelector(".showcase-controls");
+  const toggle = bar.querySelector("#showcase-motion");
+  const position = bar.querySelector(".showcase-position");
+  const number = n => String(n).padStart(2, "0");
+  const automatic = () => allowMotion.matches && !navigator.connection?.saveData;
+  let playing = automatic();
+  let visible = !("IntersectionObserver" in window);
+  let hovering = false;
+  let direction = 1;
+  let timer;
+  let step = 0;
+  let last = 0;
+  let index = 0;
+
+  function updatePosition() {
+    if (bar.hidden) return;
+    const count = projectList.childElementCount;
+    index = Math.min(last, Math.max(0, Math.round(projectList.scrollLeft / step)));
+    const end = index + count - last;
+    position.textContent = number(index + 1) + (end > index + 1 ? " – " + number(end) : "") + " / " + number(count);
+    bar.style.setProperty("--progress", (end / count * 100) + "%");
+  }
+  function move(to) {
+    const target = (to + last + 1) % (last + 1);
+    projectList.scrollTo({left: target * step, behavior: allowMotion.matches && Math.abs(target-index) === 1 ? "smooth" : "instant"});
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (bar.hidden || !playing || !visible || hovering || document.hidden ||
+        projectList.contains(document.activeElement) || document.querySelector("dialog[open]")) return;
+    timer = setTimeout(() => {
+      if (index === last) direction = -1;
+      if (!index) direction = 1;
+      move(index + direction);
+    }, 4800);
+  }
+  function setPlaying(value) {
+    playing = value;
+    toggle.title = playing ? "Pause showcase" : "Play showcase";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.classList.toggle("paused", !playing);
+    schedule();
+  }
+  function measure() {
+    if (projectList.dataset.layout !== "showcase") {
+      bar.hidden = true;
+      schedule();
+      return;
+    }
+    const [first, second] = projectList.children;
+    const travel = projectList.scrollWidth - projectList.clientWidth;
+    step = second ? second.offsetLeft - first.offsetLeft : 0;
+    last = step > 0 ? Math.round(travel / step) : 0;
+    bar.hidden = last < 1;
+    updatePosition();
+    schedule();
+  }
+  function reset() {
+    direction = 1;
+    projectList.scrollLeft = 0;
+    measure();
+  }
+  function manual(delta) {
+    setPlaying(false);
+    move(index + delta);
+  }
+  bar.querySelector("#showcase-prev").addEventListener("click", () => manual(-1));
+  bar.querySelector("#showcase-next").addEventListener("click", () => manual(1));
+  toggle.addEventListener("click", () => setPlaying(!playing));
+  projectList.addEventListener("scroll", () => {
+    if (bar.hidden) return;
+    updatePosition();
+    schedule();
+  }, {passive:true});
+  projectList.addEventListener("pointerenter", event => {
+    hovering = event.pointerType !== "touch";
+    schedule();
+  });
+  projectList.addEventListener("pointerleave", () => { hovering = false; schedule(); });
+  projectList.addEventListener("pointerdown", () => { if (!bar.hidden) setPlaying(false); });
+  projectList.addEventListener("focusin", schedule);
+  projectList.addEventListener("focusout", () => queueMicrotask(schedule));
+  projectList.addEventListener("keydown", event => {
+    if (bar.hidden || !["ArrowRight", "ArrowLeft"].includes(event.key)) return;
+    const card = event.target.closest(".project");
+    if (!card) return;
+    event.preventDefault();
+    const next = event.key === "ArrowRight" ? card.nextElementSibling : card.previousElementSibling;
+    next?.querySelector("button").focus();
+  });
+  document.addEventListener("visibilitychange", schedule);
+  allowMotion.addEventListener("change", () => setPlaying(automatic()));
+  const modals = new MutationObserver(schedule);
+  document.querySelectorAll("dialog").forEach(dialog => modals.observe(dialog,{attributeFilter:["open"]}));
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .35;
+      schedule();
+    }, {threshold:.35}).observe(projectList);
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(projectList);
+  else window.addEventListener("resize", measure);
+  setPlaying(playing);
+  return reset;
+}
+
+const resetShowcase = initializeShowcase();
+
 const layoutButtons = [...document.querySelectorAll(".gallery-switch [data-layout]")];
 for (const button of layoutButtons) {
   button.addEventListener("click", () => {
     if (button.getAttribute("aria-pressed") === "true") return;
     stopPreview();
     projectList.dataset.layout = button.dataset.layout;
+    renderWorks();
     for (const option of layoutButtons) {
       option.setAttribute("aria-pressed", String(option === button));
     }
@@ -152,24 +264,26 @@ function renderWorks() {
     ? portfolio.works
     : portfolio.works.filter(work => work.category === category);
 
-  const displayAll = category !== "all" || showAll;
+  const showcase = projectList.dataset.layout === "showcase";
+  const displayAll = showcase || category !== "all" || showAll;
   const shown = displayAll ? matching : matching.slice(0, previewLimit);
   const cards = shown.map(createProjectCard);
   for (const card of projectList.children) revealObserver?.unobserve(card);
   projectList.replaceChildren(...cards);
-  if (revealObserver) {
+  if (revealObserver && !showcase) {
     for (const card of cards) {
       card.classList.add("is-awaiting-reveal");
       revealObserver.observe(card);
     }
   }
 
-  projectCount.textContent = shown.length + " of " + portfolio.works.length + " projects";
+  projectCount.textContent = (shown.length < portfolio.works.length ? shown.length + " of " : "") + portfolio.works.length + " projects";
 
-  const hasMore = category === "all" && matching.length > previewLimit;
+  const hasMore = !showcase && category === "all" && matching.length > previewLimit;
   moreButton.hidden = !hasMore;
   moreButton.textContent = showAll ? "Back to selected work" : "View all " + matching.length + " projects";
   moreButton.setAttribute("aria-expanded", String(showAll && hasMore));
+  resetShowcase();
 }
 
 const cutSelector = document.querySelector("#project-cuts");
@@ -456,7 +570,7 @@ function initializeCinema() {
 }
 
 function initializeShowreel() {
-  const reel = document.querySelector("#showreel");
+  const reel = document.querySelector(".hero-stage");
   if (!reel) return;
   const preview = reel.querySelector("#reel-loop");
   const motion = reel.querySelector("#reel-motion");
@@ -467,6 +581,41 @@ function initializeShowreel() {
   const autoPreview = () => allowMotion.matches && !navigator.connection?.saveData;
   let enabled = autoPreview();
   let visible = !("IntersectionObserver" in window);
+
+  // The silent background edit has four equal shots with seekable boundaries.
+  const selector = reel.querySelector(".cut-selector");
+  const cuts = [...selector.querySelectorAll(".cut-buttons button")];
+  const cutLabel = selector.querySelector(".cut-label b");
+  let currentCut = 0;
+  function trackCut() {
+    if (!preview.duration) return;
+    const position = preview.currentTime / preview.duration * cuts.length;
+    const index = Math.min(cuts.length - 1, Math.floor(position));
+    if (currentCut !== index) {
+      currentCut = index;
+      cutLabel.textContent = String(index + 1).padStart(2,"0");
+      cuts.forEach((button, i) => {
+        button.setAttribute("aria-pressed", String(i === index));
+        button.style.setProperty("--done", i < index ? "100%" : "0%");
+      });
+    }
+    cuts[index].style.setProperty("--done", (position - index) * 100 + "%");
+  }
+  cuts.forEach((button, i) => {
+    button.addEventListener("click", () => {
+      if (!preview.hasAttribute("src")) {
+        preview.preload = "auto";
+        preview.src = preview.dataset.src;
+      }
+      // Seeking while paused or in reduced motion leaves the chosen still on screen.
+      preview.currentTime = (preview.duration || 19.2) * i / cuts.length + .04;
+      trackCut();
+    });
+  });
+  preview.addEventListener("timeupdate", trackCut);
+  preview.addEventListener("seeked", trackCut);
+  preview.addEventListener("error", () => { selector.hidden = true; });
+  selector.hidden = false;
 
   function syncPreview() {
     motion.hidden = !!preview.error;
@@ -1030,6 +1179,7 @@ function initializeEditingTimeline() {
   function measure() {
     const height = header.offsetHeight;
     document.documentElement.style.scrollPaddingTop = height + "px";
+    document.documentElement.style.setProperty("--header-height", height + "px");
     const limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     const start = target => Math.min(limit, Math.max(0, target.getBoundingClientRect().top + scrollY - height));
     const work = start(targets[2]);
@@ -1089,7 +1239,7 @@ function initializeEditingTimeline() {
   });
   const phone = matchMedia("(max-width:700px), (max-width:1024px) and (max-height:525px)");
   function applyTimelineLayout() {
-    setExpanded(!phone.matches && innerHeight > 500);
+    setExpanded(false);
     measure();
   }
   phone.addEventListener("change", applyTimelineLayout);
