@@ -7,9 +7,9 @@
   <meta name="description" content="Watch IZZAT’s one-minute showreel and explore his work in TV drama, trailers, social media, voice-over, graphic design and AI production.">
   <title>IZZAT | Video Editing Portfolio</title>
   <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
   <script src="works.js?v=7" defer></script>
-  <script src="portfolio.js?v=13" defer></script>
+  <script src="portfolio.js?v=14" defer></script>
   <script src="assistant.js?v=14" data-endpoint="https://tanya-ijat.muhdizzat-dmt.workers.dev/ask" defer></script>
   <link rel="stylesheet" href="peek.css?v=2">
 </head>
@@ -77,6 +77,69 @@
         </button>
         <span class="timecode" aria-hidden="true"><span id="tc">00:00</span> / 00:04</span>
       </div>
+    </section>
+
+    <section class="wrap cinema" id="featured" aria-labelledby="cinema-label" aria-roledescription="carousel" data-reveal hidden>
+      <div class="cinema-media" aria-hidden="true"></div>
+      <div class="cinema-body">
+        <p id="cinema-label" class="role">Featured Project</p>
+        <div class="cinema-copy" aria-live="off" aria-atomic="true">
+          <h2 id="cinema-title"></h2>
+          <p class="cinema-meta"></p>
+        </div>
+        <div class="cinema-actions">
+          <button type="button" class="button button-primary" aria-haspopup="dialog" aria-controls="work-dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg>
+            <span></span>
+          </button>
+          <button type="button" class="button button-secondary" aria-haspopup="dialog" aria-controls="production-notes">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
+            Behind the production
+          </button>
+        </div>
+      </div>
+      <div class="cinema-bar">
+        <div class="cinema-count" aria-hidden="true"><b></b><span></span><span></span><span></span>03</div>
+        <div class="cinema-controls">
+          <button type="button" aria-label="Previous project" data-step="-1">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <button type="button" id="cinema-motion" aria-label="Pause featured projects">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14" stroke-width="3"/><path class="play" d="M6 4l13 8-13 8Z" fill="currentColor"/></svg>
+          </button>
+          <button type="button" aria-label="Next project" data-step="1">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="career-highlights" class="wrap highlights" aria-labelledby="highlights-title" data-reveal>
+      <div>
+        <p class="eyebrow">Career Highlights</p>
+        <h2 id="highlights-title">Projects Featured On<span>.</span></h2>
+      </div>
+      <!-- Platform marks from Wikimedia Commons: STMB_TV3.png, Astro_2024_logo.svg, IQIYI_logo_(2022).svg -->
+      <ul class="networks" role="list">
+        <li>
+          <a href="assets/tertulis-kita-sampai-syurga-poster.jpg" aria-label="View Tertulis Kita Sampai Syurga poster, TV3" target="_blank" rel="noopener noreferrer">
+            <span><img src="assets/tv3.png" alt="TV3" loading="lazy"></span>
+            Tertulis Kita Sampai Syurga
+          </a>
+        </li>
+        <li>
+          <a href="assets/dendam-seorang-mentua-poster.jpg" aria-label="View Dendam Seorang Mentua poster, Astro" target="_blank" rel="noopener noreferrer">
+            <span><img src="assets/astro.svg" alt="Astro" loading="lazy"></span>
+            Dendam Seorang Mentua
+          </a>
+        </li>
+        <li>
+          <a href="assets/madu-atau-racun-poster.jpg" aria-label="View Madu Atau Racun poster, iQIYI" target="_blank" rel="noopener noreferrer">
+            <span class="iqiyi"><img src="assets/iqiyi.svg" alt="iQIYI" loading="lazy"></span>
+            Madu Atau Racun
+          </a>
+        </li>
+      </ul>
     </section>
 
     <section class="wrap bio section" id="about" aria-labelledby="bio-title">
@@ -285,6 +348,23 @@
     </div>
     <video id="reel-player" data-src="assets/ijat-showreel.mp4" preload="none" controls playsinline aria-label="IZZAT showreel"></video>
     <p class="reel-error" role="status" hidden>Playback unavailable. Use “Open in Drive” to watch the showreel.</p>
+  </dialog>
+
+  <dialog class="work-dialog" id="production-notes" aria-labelledby="production-title">
+    <div class="dialog-content">
+      <div class="dialog-top">
+        <p class="eyebrow">Behind the production</p>
+        <form method="dialog"><button class="close-dialog" aria-label="Close production notes">&times;</button></form>
+      </div>
+      <h2 id="production-title"></h2>
+      <p class="dialog-category"></p>
+      <img alt="">
+      <p class="project-description"></p>
+      <button type="button" class="button button-primary" aria-haspopup="dialog" aria-controls="work-dialog">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg>
+        <span></span>
+      </button>
+    </div>
   </dialog>
 
   <dialog class="work-dialog" id="work-dialog" aria-labelledby="project-title">

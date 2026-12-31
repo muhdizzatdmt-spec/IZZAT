@@ -413,6 +413,135 @@ body:has(#site-intro.is-landing[open]) #brand-logo {visibility:hidden}
 .dialog-actions { display: flex; margin-top: 1rem; }
 
 
+/* Featured projects */
+.cinema {
+  --inset:clamp(2rem,4.2vw,4rem);
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;
+  margin-top:clamp(2.5rem,5vw,5rem);scroll-margin-top:1rem;
+  min-height:clamp(420px,39vw,550px);padding:var(--inset) var(--inset) 1.6rem;
+  background:#0b111a;border:1px solid #2d3744;border-radius:16px
+}
+.cinema-media,.cinema-media::after {position:absolute;inset:0;pointer-events:none}
+.cinema-media {z-index:-1;left:23%}
+.cinema-media video {
+  position:absolute;inset:0;height:100%;width:100%;object-fit:cover;
+  opacity:0;transition:opacity .8s ease
+}
+.cinema-media video.current {opacity:1}
+@media (min-width:881px) {
+  .cinema-media video[data-scene="dendam"] {
+    left:8%;width:92%;object-position:14% center;
+    mask-image:linear-gradient(90deg,transparent,#000 28%)
+  }
+}
+.cinema-media::after {
+  content:"";background:
+    linear-gradient(90deg,#0b111a,#0b111ae6 10%,#0b111a91 31%,transparent 64%),
+    linear-gradient(0deg,#080e18 5%,#080e18e6 11%,#080e1826 30%,transparent 65%,#070b1317)
+}
+.cinema-body {margin-block:auto}
+#cinema-label {font-size:.76rem;letter-spacing:.18em}
+#cinema-title {
+  margin:.35em 0 .2em -.025em;text-transform:uppercase;
+  font:800 clamp(3.35rem,5.35vw,4.8rem)/.95 var(--display-font);letter-spacing:-.015em;
+  text-shadow:0 .05em .35em #0005
+}
+.cinema-meta {color:#d5deeb;font-weight:550;font-size:1rem;letter-spacing:.02em}
+.cinema-actions,.cinema-bar,.cinema-count,.cinema-controls {display:flex;align-items:center}
+.cinema-actions {width:fit-content;gap:.75rem;margin-top:1.6rem;flex-wrap:wrap}
+.cinema-actions .button {gap:.6rem;padding-inline:1.2rem}
+.cinema-actions .button-secondary {background:#0c1119bc;border-color:#ffffff5c}
+.cinema-actions .button-secondary:hover {border-color:var(--accent)}
+.cinema-bar {justify-content:space-between;margin-top:2rem}
+.cinema-count {gap:5px;font:600 .78rem/1 var(--mono);color:#a4afbf}
+.cinema-count b {color:var(--ink);font-weight:600}
+.cinema-count span {display:block;width:clamp(24px,3vw,46px);height:3px;background:#53606f;border-radius:2px;transition:background-color .35s}
+.cinema-count span:first-of-type {margin-left:.5rem}
+.cinema-count span:last-of-type {margin-right:.5rem}
+.cinema-count span.current {background:var(--accent)}
+.cinema-controls {gap:.6rem}
+.cinema-controls button {
+  display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff61;border-radius:50%;
+  background:#080d1599;transition:color .2s,border-color .2s
+}
+.cinema-controls button:hover {color:var(--accent);border-color:currentColor}
+#cinema-motion .icon {width:16px;height:16px}
+#cinema-motion.paused .pause,#cinema-motion:not(.paused) .play {display:none}
+#production-notes {width:min(92%,36rem)}
+#production-notes img {margin:1rem 0;border-radius:.45rem;aspect-ratio:16/9;object-fit:cover;background:var(--bg)}
+#production-notes .project-description {color:#d5deeb;line-height:1.55;margin-bottom:1.3rem}
+#production-notes .button {gap:.6rem}
+
+/* Career highlights */
+.highlights {
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3%;
+  padding-block:clamp(2.3rem,4.2vw,4rem);border-bottom:1px solid var(--line)
+}
+.highlights h2 {font-size:clamp(1.6rem,2.45vw,2.2rem);margin-top:.55rem}
+.networks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.networks li {border-left:1px solid var(--line)}
+.networks a {
+  display:flex;align-items:center;flex-direction:column;gap:.9rem;color:var(--muted);
+  padding-inline:.6rem;font-size:clamp(.77rem,1vw,.9rem);line-height:1.4;text-align:center;text-wrap:balance
+}
+.networks span {height:clamp(30px,2.6vw,38px);transition:transform .22s}
+.networks img {width:auto;height:100%}
+.networks .iqiyi {aspect-ratio:3.26;overflow:hidden}
+.networks .iqiyi img {width:auto;max-width:none}
+.networks a:hover,.networks a:focus-visible {color:var(--ink)}
+.networks a:hover span {transform:translateY(-3px)}
+@media (max-width:1170px) {
+  .highlights {grid-template-columns:1fr;gap:2rem;text-align:center}
+  .highlights h2 {font-size:clamp(1.7rem,4vw,2.1rem)}
+  .networks li:first-child {border:0}
+  .networks a {font-size:.86rem}
+}
+/* Keep the controls and credits clear of the fixed Ask IZZAT button. */
+@media (min-width:701px) and (max-width:1170px) {
+  .cinema-bar {padding-right:calc(138px - 9.5vw)}
+  .networks {width:calc(100% - 156px);margin-inline:auto}
+}
+@media (max-width:1040px) {
+  .cinema-media {left:21%}
+  .cinema-media video {object-position:36% center}
+}
+@media (max-width:880px) {
+  .cinema {
+    --inset:clamp(1.2rem,5vw,2rem);
+    min-height:0;padding:clamp(142px,43vw,370px) var(--inset) 1.3rem;border-radius:12px
+  }
+  .cinema-media {inset:0 0 auto;height:clamp(182px,54vw,454px)}
+  .cinema-media video {object-position:center 35%}
+  .cinema-media::after {background:linear-gradient(0deg,#0b111a 1%,#0b111acc 20%,transparent 61%)}
+  #cinema-label {font-size:.68rem}
+  #cinema-title {font-size:clamp(2.5rem,10.5vw,3.8rem);margin-top:.4em}
+  .cinema-meta {font-size:.91rem}
+  .cinema-actions {margin-top:1.2rem;gap:.55rem}
+  .cinema-actions .button {padding-inline:.85rem;font-size:.88rem;min-height:46px}
+  .cinema-bar {margin-top:1.35rem}
+  .cinema-controls {gap:.4rem}
+  .cinema-count span {width:clamp(14px,4vw,24px)}
+  .networks a {font-size:.78rem}
+  .networks span {height:clamp(22px,5vw,32px)}
+  .networks .iqiyi {height:clamp(19px,4.65vw,30px)}
+}
+@media (max-width:487px) {
+  .cinema-actions {width:100%}
+  .cinema-actions .button {width:100%}
+  .networks a {padding-inline:.3rem;font-size:.74rem}
+}
+@media (max-width:370px) {
+  .cinema {--inset:1rem}
+  #cinema-title {font-size:11vw}
+  .cinema-count {gap:3px}
+  .cinema-count span {width:11px}
+  .cinema-count span:first-of-type {margin-left:.15rem}
+  .cinema-count span:last-of-type {margin-right:.15rem}
+  .cinema-controls {gap:.2rem}
+  .networks a {font-size:.7rem}
+}
+
 @media (prefers-reduced-motion:no-preference) {
   [data-reveal] {transition:opacity .64s ease,transform .75s cubic-bezier(.2,.75,.15,1)}
   [data-reveal].is-awaiting-reveal {opacity:0;transform:translateY(24px);transition:none}

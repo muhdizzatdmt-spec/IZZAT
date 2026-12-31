@@ -262,6 +262,166 @@ renderWorks();
 initializeSiteIntro();
 initializeScrollReveal();
 initializeShowreel();
+initializeCinema();
+
+function initializeCinema() {
+  const stage = document.querySelector("#featured");
+  const notes = document.querySelector("#production-notes");
+  const media = stage.querySelector(".cinema-media");
+  const copy = stage.querySelector(".cinema-copy");
+  const watch = stage.querySelector(".button-primary");
+  const more = stage.querySelector(".button-secondary");
+  const toggle = stage.querySelector("#cinema-motion");
+  const markers = stage.querySelectorAll(".cinema-count span");
+  const slides = [
+    {
+      key: "sepatu-merah-stileto",
+      still: "assets/sepatu-merah-stileto.jpg",
+      action: "Watch episode",
+      note: "In this AI-generated motorcycle scene, watch the trees behind the riders. The speed of the passing scenery is what makes the ride feel convincing."
+    },
+    {
+      key: "dendam",
+      action: "Watch scene",
+      note: "In Episode 8 of this Astro drama, I had to decide when to cut away from the speaker. A reaction can give away the impact of a line before you hear the reply."
+    },
+    {
+      key: "madu",
+      action: "Watch highlight",
+      note: "I cut this scene into a short highlight. The exchange between the two women gives you enough context to feel the tension, even if you haven’t seen the episode."
+    }
+  ];
+
+  for (const slide of slides) {
+    slide.project = portfolio.works.find(project => project.key === slide.key);
+    if (!slide.project) return;
+    const clip = document.createElement("video");
+    clip.dataset.scene = slide.key;
+    clip.muted = true;
+    clip.loop = true;
+    clip.playsInline = true;
+    clip.preload = "none";
+    media.append(clip);
+    slide.clip = clip;
+  }
+
+  let index = 0;
+  let overActions = false;
+  let onscreen = !("IntersectionObserver" in window);
+  let enabled = allowMotion.matches && !navigator.connection?.saveData;
+  let timer;
+
+  function sync() {
+    clearTimeout(timer);
+    const active = enabled && onscreen && !document.hidden && !document.querySelector("dialog[open]");
+    const label = enabled ? "Pause featured projects" : "Play featured projects";
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+    toggle.classList.toggle("paused", !enabled);
+    copy.setAttribute("aria-live", enabled ? "off" : "polite");
+
+    const {clip, project} = slides[index];
+    if (!active) {
+      clip.pause();
+      return;
+    }
+    if (!clip.hasAttribute("src")) clip.src = project.clip;
+    clip.play().catch(() => {}); // The poster remains visible if autoplay is blocked.
+    if (!overActions) timer = setTimeout(() => select(1), 8000);
+  }
+
+  function select(step) {
+    slides[index].clip.pause();
+    index = (index + step + slides.length) % slides.length;
+    const {clip, project, still, action} = slides[index];
+    clip.poster = still || project.cover;
+    slides.forEach(slide => slide.clip.classList.toggle("current", slide.clip === clip));
+    markers.forEach((marker, i) => marker.classList.toggle("current", i === index));
+    stage.querySelector(".cinema-count b").textContent = String(index + 1).padStart(2, "0");
+    const split = project.title.lastIndexOf(" ");
+    copy.querySelector("h2").replaceChildren(project.title.slice(0, split), document.createElement("br"), project.title.slice(split));
+    copy.querySelector(".cinema-meta").textContent = project.type;
+    watch.querySelector("span").textContent = action;
+    if (step && allowMotion.matches) {
+      copy.animate([{opacity: 0, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}],
+        {duration: 480, easing: "ease-out"});
+    }
+    sync();
+  }
+
+  function setMotion(value) {
+    enabled = value;
+    sync();
+  }
+
+  // Hold the current film while a visitor decides which action to take.
+  const actions = stage.querySelector(".cinema-actions");
+  actions.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "mouse") return;
+    overActions = true;
+    clearTimeout(timer);
+  });
+  actions.addEventListener("pointerleave", () => {
+    overActions = false;
+    sync();
+  });
+  toggle.addEventListener("click", () => setMotion(!enabled));
+  allowMotion.addEventListener("change", () => setMotion(allowMotion.matches && !navigator.connection?.saveData));
+  stage.querySelectorAll("[data-step]").forEach(button => {
+    button.addEventListener("click", () => select(Number(button.dataset.step)));
+  });
+  stage.addEventListener("focusin", event => {
+    if (event.target !== toggle && event.target.matches(":focus-visible")) setMotion(false);
+  });
+  stage.addEventListener("keydown", event => {
+    if (event.key === "ArrowRight") select(1);
+    if (event.key === "ArrowLeft") select(-1);
+  });
+  let touchStart;
+  stage.addEventListener("touchstart", event => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive: true});
+  stage.addEventListener("touchend", event => {
+    if (!touchStart) return;
+    const dx = event.changedTouches[0].clientX - touchStart.clientX;
+    const dy = event.changedTouches[0].clientY - touchStart.clientY;
+    touchStart = null;
+    if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) select(dx < 0 ? 1 : -1);
+  }, {passive: true});
+
+  watch.addEventListener("click", () => openProject(slides[index].project));
+  more.addEventListener("click", () => {
+    const {project, note, action} = slides[index];
+    notes.querySelector("h2").textContent = project.title;
+    notes.querySelector(".dialog-category").textContent = "My role · " + project.role;
+    notes.querySelector("img").src = project.cover;
+    notes.querySelector(".project-description").textContent = note;
+    notes.querySelector(".button span").textContent = action;
+    notes.showModal();
+    notes.scrollTop = 0;
+  });
+  notes.addEventListener("click", event => {
+    if (event.target === notes) notes.close();
+  });
+  notes.querySelector(".button").addEventListener("click", () => {
+    notes.close();
+    openProject(slides[index].project);
+  });
+
+  document.addEventListener("visibilitychange", sync);
+  const dialogs = new MutationObserver(sync);
+  document.querySelectorAll("dialog").forEach(dialog => {
+    dialogs.observe(dialog, {attributes: true, attributeFilter: ["open"]});
+  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      onscreen = entry.intersectionRatio >= 0.3;
+      sync();
+    }, {threshold: 0.3}).observe(stage);
+  }
+  stage.hidden = false;
+  select(0);
+}
 
 function initializeShowreel() {
   const reel = document.querySelector("#showreel");
