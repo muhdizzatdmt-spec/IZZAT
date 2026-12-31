@@ -412,6 +412,7 @@ function initializeSiteIntro() {
   let playbackTimeout;
   let focusAfterClose;
   let flightFrame;
+  let soundBlocked = false;
 
   function alignLogo() {
     const stage = intro.getBoundingClientRect();
@@ -463,16 +464,39 @@ function initializeSiteIntro() {
     playbackTimeout = window.setTimeout(dismiss, 7000);
   }
 
+  async function playIntroWithSound() {
+    soundBlocked = false;
+    video.muted = false;
+    sound.textContent = "Mute";
+    try {
+      await video.play();
+    } catch (error) {
+      if (!intro.open || error.name === "AbortError") return;
+      if (error.name !== "NotAllowedError") return dismiss();
+
+      // Some browsers require a tap for audio. Keep the animation running.
+      soundBlocked = true;
+      video.muted = true;
+      sound.textContent = "Play with sound";
+      try {
+        await video.play();
+      } catch (mutedError) {
+        // If all autoplay is blocked, the sound button can still start playback.
+        if (mutedError.name === "NotAllowedError") waitForPlayback();
+        else if (mutedError.name !== "AbortError") dismiss();
+      }
+    }
+  }
+
   function openIntro(focusTarget, start = 0) {
     stopPreview();
     if (intro.open) return;
     focusAfterClose = focusTarget;
-    video.muted = true;
-    sound.textContent = "Play with sound";
     intro.showModal();
     waitForPlayback();
     video.src = videoSource;
     if (start > 0) video.currentTime = start;
+    playIntroWithSound();
   }
 
   intro.querySelector("#intro-skip").addEventListener("click", dismiss);
@@ -487,17 +511,18 @@ function initializeSiteIntro() {
     followIntro();
   });
   video.addEventListener("volumechange", () => {
-    sound.textContent = video.muted ? "Play with sound" : "Mute";
+    sound.textContent = video.muted ? (soundBlocked ? "Play with sound" : "Unmute") : "Mute";
   });
 
   sound.addEventListener("click", () => {
-    video.muted = !video.muted;
     if (!video.muted) {
-      intro.classList.remove("is-landing");
-      if (focusAfterClose !== scrub) video.currentTime = 0;
-      waitForPlayback();
-      video.play().catch(() => { video.muted = true; });
+      video.muted = true;
+      return;
     }
+    intro.classList.remove("is-landing");
+    if (soundBlocked && focusAfterClose !== scrub) video.currentTime = 0;
+    if (video.paused || soundBlocked) waitForPlayback();
+    playIntroWithSound();
   });
 
   intro.addEventListener("close", () => {
