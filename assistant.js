@@ -354,6 +354,15 @@
     const catalog=typeof portfolio==='undefined'?{works:[],certificates:[]}:portfolio;
     const go=(message,label,href)=>({message,label,href});
     const project=catalog.works.filter(w=>q.includes(w.title.toLowerCase()));
+    // These actions are already in the chat. Do not send a tour request to the gallery.
+    if (/\b(tour|lawatan)\b|editing mode|mod suntingan|mascot|maskot/.test(q))
+      return go(document.querySelector('#reel-dialog')?.dataset.ask || 'Select Take a Portfolio Tour in Ask IZZAT.');
+    if (/timeline|intro animation|replay intro/.test(q)){
+      const target=document.querySelector(q.includes('timeline')?'.edit-timeline':'#intro-replay');
+      return go(target?.dataset.ask,'Home','#mula');
+    }
+    if (/show[\s-]?reel|director mode/.test(q))
+      return go('Select Watch Showreel in Ask IZZAT or on the home screen.','View showreel','#showreel');
     if(/resume|résumé|\bcv\b/.test(q))return go('Gunakan butang di bawah untuk mendapatkan resume IZZAT.','Download resume (PDF)',resume);
     if(/contact|hubung|whatsapp|email|hire|tempah|harga|price|how much|charge|pricing|cost|fee|budget|bajet|quote/.test(q))
       return go('Bincangkan skop projek, tempoh video dan tarikh siap terus dengan IZZAT.','Contact IZZAT','#hubungi');
@@ -386,8 +395,6 @@
       const list=/\bai\b/.test(q)?catalog.works.filter(w=>w.category==='ai'):catalog.works;
       return go(list.length+' selected projects — '+list.slice(0,5).map(w=>w.title).join(', ')+(list.length>5?'…':''),'View portfolio','#karya');
     }
-    if(/show[\s-]?reel|mascot|maskot|timeline|tour|intro|mode/.test(q))
-      return go('Watch the showreel or select Take a Portfolio Tour in Ask IZZAT.','View showreel','#showreel');
     if(/siapa|who|about|izzat|ijat|kenal/.test(q))
       return go(all('#about .bio-copy p').map(el=>el.textContent.trim()).join(' '),'About IZZAT','#about');
     return {};
