@@ -1011,14 +1011,13 @@ function initializeSiteIntro() {
     }
   }
 
-  function openIntro(focusTarget, start = 0) {
+  function openIntro(focusTarget) {
     stopPreview();
     if (intro.open) return;
     focusAfterClose = focusTarget;
     intro.showModal();
     waitForPlayback();
     video.src = videoSource;
-    if (start > 0) video.currentTime = start;
     playIntroWithSound();
   }
 
@@ -1043,7 +1042,7 @@ function initializeSiteIntro() {
       return;
     }
     intro.classList.remove("is-landing");
-    if (soundBlocked && focusAfterClose !== scrub) video.currentTime = 0;
+    if (soundBlocked) video.currentTime = 0;
     if (video.paused || soundBlocked) waitForPlayback();
     playIntroWithSound();
   });
@@ -1067,23 +1066,6 @@ function initializeSiteIntro() {
     replay.addEventListener("click", () => openIntro(replay));
     replay.hidden = false;
   }
-
-  const scrub = document.querySelector("#scrub");
-  const tc = document.querySelector("#tc");
-  const timeline = scrub.parentElement;
-  const position = (event) => {
-    const rect = scrub.getBoundingClientRect();
-    return Math.max(0, Math.min(.96, (event.clientX - rect.left) / rect.width));
-  };
-  const setHead = fraction => {
-    timeline.style.setProperty("--pos", (fraction * 100) + "%");
-    tc.textContent = "00:0" + Math.floor(fraction * 4);
-  };
-  scrub.hidden = false;
-  scrub.addEventListener("pointermove", e => setHead(position(e)));
-  scrub.addEventListener("pointerleave", () => setHead(0));
-  scrub.addEventListener("click", e => openIntro(scrub, e.detail ? position(e) * 4 : 0));
-  intro.addEventListener("close", () => setHead(0));
 
   if ((location.hash && location.hash !== "#mula") ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
