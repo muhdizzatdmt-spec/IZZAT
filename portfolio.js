@@ -895,8 +895,13 @@ function initializeEditingTimeline() {
     measure();
     markActive();
   });
-  setExpanded(innerHeight > 500);
-  measure();
+  const phone = matchMedia("(max-width:700px), (max-width:1024px) and (max-height:525px)");
+  function applyTimelineLayout() {
+    setExpanded(!phone.matches && innerHeight > 500);
+    measure();
+  }
+  phone.addEventListener("change", applyTimelineLayout);
+  applyTimelineLayout();
   if ("ResizeObserver" in window) {
     const observer = new ResizeObserver(measure);
     observer.observe(header);
